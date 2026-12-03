@@ -635,7 +635,189 @@
   }
   $("fi-h").onchange = () => { drawFeatimp(); if (mode3d === "feat") c3.render(); };
 
-  function drawAll() { drawHistory(); drawMoving(); drawOutlook(); drawLead(); drawFeatimp(); drawCorr(); drawOutlooks(); drawYearly(); drawRegimes(); drawMlops(); surfCtl.render(); c3.render(); }
+  /* ---------- transmission: corridor map, interchange chart, animation ---------- */
+  const TX = X.transmission || null;
+  let txDay = TX ? TX.dates.length - 1 : 0, txTimer = null, txGeom = [], txTableDone = false;
+  const TXHUBS = { palo: [33.3886, -112.8617, "Palo Verde"], np15: [38.5816, -121.4944, "CAISO NP15"], midc: [45.5946, -121.1787, "Mid-Columbia"] };
+  const TXBA2RID = { BPAT: "midc", CISO: "np15", AZPS: "palo" };
+  function txSpreadFor(cor, i) {
+    if (!TX) return null;
+    if (cor.id === "coi") return TX.coi_spread[i];
+    if (cor.id === "path26") return TX.regions.np15.spread[i];
+    return TX.regions.palo.spread[i];
+  }
+  function txFlowFor(cor, i) { return TX.regions[TXBA2RID[cor.flow_ba]].ni[i]; }
+  function txColor(spread, p95) {
+    if (spread === null || spread === undefined || !p95) return GREY;
+    const t = Math.min(1, Math.abs(spread) / p95);
+    const stops = [[67, 209, 124], [255, 210, 77], [255, 122, 107]];
+    const seg = t < 0.5 ? 0 : 1, u = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+    const c = stops[seg].map((a, k) => Math.round(a + (stops[seg + 1][k] - a) * u));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  }
+  function drawTxMap() {
+    const cv = $("cv-txmap"); if (!cv || !TX) return;
+    const [ctx, W, H] = setup(cv, 470);
+    const lon0 = -125.5, lon1 = -102.0, lat0 = 30.0, lat1 = 49.5;
+    const px = lon => 48 + (lon - lon0) / (lon1 - lon0) * (W - 70);
+    const py = lat => 16 + (lat1 - lat) / (lat1 - lat0) * (H - 44);
+    ctx.strokeStyle = "#22344C"; ctx.fillStyle = GREY; ctx.font = "10.5px Arial"; ctx.lineWidth = 1;
+    for (let lon = -124; lon <= -104; lon += 4) {
+      ctx.beginPath(); ctx.moveTo(px(lon), py(lat1)); ctx.lineTo(px(lon), py(lat0)); ctx.stroke();
+      ctx.fillText(Math.abs(lon) + "°W", px(lon) - 12, H - 6);
+    }
+    for (let lat = 32; lat <= 48; lat += 4) {
+      ctx.beginPath(); ctx.moveTo(px(lon0), py(lat)); ctx.lineTo(px(lon1), py(lat)); ctx.stroke();
+      ctx.fillText(lat + "°N", 6, py(lat) + 3);
+    }
+    txGeom = [];
+    TX.corridors.forEach(cor => {
+      const pts = cor.path.map(([la, lo]) => [px(lo), py(la)]);
+      txGeom.push({ cor, pts });
+      const sp = txSpreadFor(cor, txDay), col = txColor(sp, cor.spread_p95_abs);
+      const wdt = 2 + 3.5 * Math.min(1, Math.abs(sp || 0) / (cor.spread_p95_abs || 1));
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.28; ctx.lineWidth = wdt + 5;
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = wdt;
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+      ctx.fillStyle = "#E6EDF5";
+      pts.slice(1, -1).forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, 7); ctx.fill(); });
+      const mid = pts[Math.floor(pts.length / 2)];
+      ctx.font = "bold 12px Arial"; ctx.fillStyle = col;
+      ctx.fillText(cor.name, mid[0] + 10, mid[1] - 8);
+      ctx.font = "10.5px Arial"; ctx.fillStyle = GREY;
+      ctx.fillText("spread " + (sp === null ? "—" : "$" + fmt(sp)) + " · flow " + fmt(txFlowFor(cor, txDay), 0) + " MW", mid[0] + 10, mid[1] + 6);
+    });
+    Object.entries(TXHUBS).forEach(([r, [la, lo, nm]]) => {
+      const x = px(lo), y = py(la), pr = TX.regions[r].price[txDay];
+      ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#0B2239"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke();
+      ctx.fillStyle = "#E6EDF5"; ctx.font = "bold 12.5px Arial";
+      ctx.fillText(nm, x + 10, y - 2);
+      ctx.font = "11px Arial"; ctx.fillStyle = BLUE;
+      ctx.fillText(pr === null ? "no price this day" : "$" + fmt(pr) + " /MWh", x + 10, y + 13);
+    });
+    ctx.fillStyle = "#E6EDF5"; ctx.font = "bold 13px Arial";
+    ctx.fillText(TX.dates[txDay], 48, 26);
+    ctx.font = "10.5px Arial"; ctx.fillStyle = GREY;
+    ctx.fillText("Hover or tap a corridor for its name, flow and spread. Line colour and width follow the spread on the selected day.", 48, H - 20);
+  }
+  function drawTxChart() {
+    const cv = $("cv-txchart"); if (!cv || !TX) return;
+    const [ctx, W, H] = setup(cv, 250);
+    const Rr = TX.regions[rid], n = TX.dates.length, pad = { l: 52, r: 52, t: 8, b: 18 };
+    const xs = i => pad.l + (W - pad.l - pad.r) * i / (n - 1);
+    function band(vals, yTop, yBot, color, label, unit) {
+      const vs = vals.filter(v => v !== null);
+      let mn = Math.min(0, ...vs), mx = Math.max(0, ...vs); if (mx === mn) mx = mn + 1;
+      const ys = v => yBot - (yBot - yTop) * (v - mn) / (mx - mn);
+      ctx.strokeStyle = "#3A4A5E"; ctx.beginPath(); ctx.moveTo(pad.l, ys(0)); ctx.lineTo(W - pad.r, ys(0)); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.beginPath();
+      let started = false;
+      vals.forEach((v, i) => { if (v === null) { started = false; return; } started ? ctx.lineTo(xs(i), ys(v)) : ctx.moveTo(xs(i), ys(v)); started = true; });
+      ctx.stroke();
+      ctx.fillStyle = GREY; ctx.font = "10.5px Arial";
+      ctx.fillText(label, pad.l, yTop - 2);
+      ctx.fillText(fmt(mx, 0) + " " + unit, 2, yTop + 8);
+      ctx.fillText(fmt(mn, 0), 2, yBot);
+      return ys;
+    }
+    band(Rr.ni, 18, H / 2 - 8, BLUE, "Net interchange, MW (positive = net export)", "MW");
+    band(Rr.spread, H / 2 + 22, H - pad.b, GOLD, "Hub price spread, $/MWh", "$");
+    ctx.strokeStyle = RED; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(xs(txDay), 6); ctx.lineTo(xs(txDay), H - pad.b); ctx.stroke();
+    ctx.fillStyle = GREY; ctx.font = "10.5px Arial";
+    ctx.fillText(TX.dates[0], pad.l, H - 4);
+    const dl = TX.dates[n - 1]; ctx.fillText(dl, W - pad.r - ctx.measureText(dl).width, H - 4);
+  }
+  function txReadout() {
+    if (!TX) return;
+    const Rr = TX.regions[rid], i = txDay;
+    const pv = Rr.price[i];
+    $("tx-read").textContent = TX.dates[i] +
+      " · price " + (pv === null ? "not priced this day" : "$" + fmt(pv) + " /MWh") +
+      " · river flow " + fmt(Rr.flow[i], 0) + " cfs · snow water equivalent " + fmt(Rr.swe[i], 2) +
+      " in · soil moisture " + fmt(Rr.soil[i], 1) + "% · Henry Hub gas $" + fmt(Rr.gas[i], 3) +
+      " · net interchange " + fmt(Rr.ni[i], 0) + " MW · hub price spread " +
+      (Rr.spread[i] === null ? "—" : "$" + fmt(Rr.spread[i]));
+    const sc = $("tx-scrub"); if (sc) sc.value = i;
+  }
+  function txSetDay(i) {
+    if (!TX) return;
+    txDay = Math.min(TX.dates.length - 1, Math.max(0, i));
+    drawTxMap(); drawTxChart(); txReadout();
+  }
+  function drawTransmission() {
+    if (!TX) return;
+    if (!txTableDone) {
+      txTableDone = true;
+      const st = TX.stats[rid], ev = TX.eval[rid], pe = TX.pooled_eval;
+      const pct = v => (v === null || v === undefined) ? "—" : (v > 0 ? "+" : "") + fmt(v) + "%";
+      $("tx-intro").textContent = " Latest in the record (" + st.ni_latest_date + "): this region's balancing area, " +
+        st.ba_name + ", posted net interchange of " + fmt(st.ni_latest, 0) + " MW, and this hub's price spread was $" + fmt(st.spread_latest) + ".";
+      $("tx-tbl").innerHTML =
+        "<tr><th>Measure</th><th>Value</th></tr>" +
+        [["Balancing area", st.ba_name],
+         ["Net interchange, latest (" + st.ni_latest_date + ")", fmt(st.ni_latest, 0) + " MW"],
+         ["Net interchange, mean over the record", fmt(st.ni_mean, 0) + " MW"],
+         ["Share of days net importing", fmt(st.ni_share_importing * 100, 1) + "%"],
+         ["Hub price spread, latest (" + st.spread_latest_date + ")", "$" + fmt(st.spread_latest)],
+         ["Hub price spread, mean absolute", "$" + fmt(st.spread_mean_abs)],
+         ["Correlation, interchange (lag 1 day) vs next day price change", fmt(st.corr_ni_lag1, 3)],
+         ["Correlation, spread (lag 1 day) vs next day price change", fmt(st.corr_spread_lag1, 3)],
+         ["Model test, ridge holdout MAE, 19 features → 19 + transmission", "$" + fmt(ev.ridge.base) + " → $" + fmt(ev.ridge.tx) + " (" + pct(ev.ridge.pct) + ")"],
+         ["Model test, Random Forest holdout MAE, 19 features → 19 + transmission", "$" + fmt(ev.rf.base) + " → $" + fmt(ev.rf.tx) + " (" + pct(ev.rf.pct) + ")"],
+         ["Model test, pooled over all three regions, ridge", "$" + fmt(pe.ridge.base) + " → $" + fmt(pe.ridge.tx) + " (" + pct(pe.ridge.pct) + ")"],
+         ["Model test, pooled over all three regions, Random Forest", "$" + fmt(pe.rf.base) + " → $" + fmt(pe.rf.tx) + " (" + pct(pe.rf.pct) + ")"],
+        ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+      const sc = $("tx-scrub");
+      sc.min = 0; sc.max = TX.dates.length - 1; sc.value = txDay;
+      sc.oninput = () => txSetDay(Number(sc.value));
+      $("tx-prev").onclick = () => txSetDay(txDay - 1);
+      $("tx-next").onclick = () => txSetDay(txDay + 1);
+      $("tx-play").onclick = () => {
+        if (txTimer) { clearInterval(txTimer); txTimer = null; $("tx-play").textContent = "▶ Play"; return; }
+        if (txDay >= TX.dates.length - 1) txDay = 0;
+        $("tx-play").textContent = "⏸ Pause";
+        txTimer = setInterval(() => {
+          if (txDay >= TX.dates.length - 1) { clearInterval(txTimer); txTimer = null; $("tx-play").textContent = "▶ Play"; return; }
+          txSetDay(txDay + 2);
+        }, 110);
+      };
+      const cv = $("cv-txmap"), tip = $("tx-tip");
+      function txHit(e) {
+        const r = cv.getBoundingClientRect(), wr = cv.parentElement.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        let best = null, bd = 1e9;
+        txGeom.forEach(g => {
+          for (let k = 0; k < g.pts.length - 1; k++) {
+            const [ax, ay] = g.pts[k], [bx, by] = g.pts[k + 1];
+            const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+            let t = ((mx - ax) * dx + (my - ay) * dy) / L2; t = Math.max(0, Math.min(1, t));
+            const d = Math.hypot(mx - (ax + t * dx), my - (ay + t * dy));
+            if (d < bd) { bd = d; best = g.cor; }
+          }
+        });
+        if (best && bd < 14) {
+          tip.style.display = "block";
+          tip.style.left = (e.clientX - wr.left + 14) + "px";
+          tip.style.top = (e.clientY - wr.top + 10) + "px";
+          const sp = txSpreadFor(best, txDay);
+          tip.innerHTML = "<b>" + best.name + "</b><br>" + best.note + "<br>" +
+            best.flow_label + ": " + fmt(txFlowFor(best, txDay), 0) + " MW on " + TX.dates[txDay] +
+            "<br>Hub price spread: " + (sp === null ? "—" : "$" + fmt(sp)) +
+            "<br><span style='color:#9FB3C8'>Latest in record: flow " + fmt(best.latest_flow, 0) + " MW (" + best.latest_flow_date + "), spread $" + fmt(best.latest_spread) + "</span>";
+        } else tip.style.display = "none";
+      }
+      cv.addEventListener("mousemove", txHit);
+      cv.addEventListener("click", txHit);
+      cv.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    }
+    drawTxMap(); drawTxChart(); txReadout();
+  }
+
+  function drawAll() { drawHistory(); drawMoving(); drawOutlook(); drawLead(); drawFeatimp(); drawCorr(); drawOutlooks(); drawYearly(); drawRegimes(); drawMlops(); drawTransmission(); surfCtl.render(); c3.render(); }
   window.addEventListener("resize", drawAll);
   drawAll();
 })();

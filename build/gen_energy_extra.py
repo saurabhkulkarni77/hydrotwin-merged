@@ -76,6 +76,7 @@ spec = importlib.util.spec_from_file_location("epipe", WS / "pipeline" / "pipeli
 P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
@@ -850,6 +851,218 @@ def region_extras(rid, cfg, F, D):
     return out
 
 
+# --------------------------------------------------------------------------
+# Transmission: EIA-930 balancing authority net interchange (bundled daily
+# series, build/energy_inputs/data/transmission_daily.csv, reconciled into
+# the energy workspace), hub price spreads computed from the twin's own
+# price series, the real corridor geometry for the map panel, and an honest
+# base vs transmission feature test (ridge + Random Forest under the
+# pipeline's own protocol). Everything below is computed in this run.
+# --------------------------------------------------------------------------
+
+TX_BA = {"palo": "AZPS", "np15": "CISO", "midc": "BPAT"}
+TX_BA_NAME = {
+    "AZPS": "Arizona Public Service (AZPS)",
+    "CISO": "California ISO (CISO)",
+    "BPAT": "Bonneville Power Administration (BPAT)",
+}
+TX_FEATS = ["tx_ni_lag1", "tx_ni_roll7", "tx_spread_lag1", "tx_spread_roll7"]
+TX_RF_CFGS = {
+    "rf_leaf2": dict(n_estimators=400, min_samples_leaf=2, max_features=0.7),
+    "rf_leaf8": dict(n_estimators=400, min_samples_leaf=8, max_features=0.5),
+}
+# Real corridor geography: [latitude, longitude] waypoints along the actual
+# transmission paths (hub anchors are the twin's own hub coordinates; the
+# intermediate points are the corridors' real substation areas).
+TX_CORRIDORS = [
+    dict(id="coi", name="California Oregon Intertie", flow_ba="BPAT",
+         flow_label="Bonneville Power (BPAT) net interchange",
+         spread_kind="pair_midc_np15",
+         path=[[45.5946, -121.1787], [44.63, -121.27], [42.21, -121.93],
+               [40.47, -122.40], [39.30, -122.05], [38.5816, -121.4944]],
+         note="Columbia River hydro moving south into California"),
+    dict(id="path26", name="Path 26 (NP15 toward SP15)", flow_ba="CISO",
+         flow_label="California ISO (CISO) net interchange",
+         spread_kind="region_np15",
+         path=[[38.5816, -121.4944], [37.96, -121.29], [37.06, -120.85],
+               [35.42, -119.63], [34.49, -118.03]],
+         note="The corridor whose congestion splits Northern from Southern California prices"),
+    dict(id="wor", name="West of River (Path 46)", flow_ba="AZPS",
+         flow_label="Arizona Public Service (AZPS) net interchange",
+         spread_kind="region_palo",
+         path=[[36.02, -114.74], [35.05, -114.20], [34.20, -112.90],
+               [33.3886, -112.8617]],
+         note="Colorado River corridor power into the Phoenix and Palo Verde area"),
+]
+
+
+def _tx_load():
+    for cand in (WS / "data" / "transmission_daily.csv",
+                 MERGED_ROOT / "build" / "energy_inputs" / "data" / "transmission_daily.csv"):
+        if cand.is_file():
+            df = pd.read_csv(cand, parse_dates=["date"]).set_index("date").sort_index()
+            return df, str(cand)
+    return None, None
+
+
+def _tx_arr(s, nd):
+    return [None if pd.isna(v) else round(float(v), nd) for v in s.values]
+
+
+def _tx_latest(s):
+    idx = s.last_valid_index()
+    if idx is None:
+        return None, None
+    return round(float(s.loc[idx]), 2), str(idx.date())
+
+
+def _tx_eval(rid, F, ni, spread):
+    """Ridge + Random Forest holdout MAE with the shipped 19 features vs
+    the 19 + 4 transmission features, on the same origins and split
+    (the pipeline's prepare_region protocol, rebuilt on the joined frame
+    so both feature sets face identical origins)."""
+    cfg = P.REGIONS[rid]
+    X19 = P.make_features(F, bool(cfg["snotel"]))
+    T = pd.DataFrame(index=F.index)
+    nif = ni.reindex(F.index).ffill(limit=5)
+    spf = spread.reindex(F.index)
+    T["tx_ni_lag1"] = nif.shift(1)
+    T["tx_ni_roll7"] = nif.shift(1).rolling(7).mean()
+    T["tx_spread_lag1"] = spf.shift(1)
+    T["tx_spread_roll7"] = spf.shift(1).rolling(7, min_periods=5).mean()
+    X = X19.join(T)
+    origins = X.loc[P.ORIGIN_START:F.index.max()].dropna()
+    origins = origins[origins.index + pd.Timedelta(days=7) <= F.index.max()]
+    feats19 = list(X19.columns)
+    split = origins.index[int(len(origins) * 0.8)]
+    train_idx = origins.index[origins.index < split]
+    hold_idx = origins.index[origins.index >= split]
+    pos = {d: i for i, d in enumerate(origins.index)}
+    price = F["price"]
+    p_last_all = origins["p_last"].values
+    out = {"split": str(split.date()), "n_origins": int(len(origins))}
+    agg = {"ridge": ([], []), "rf": ([], [])}
+    for h in range(1, 8):
+        y_all = price.shift(-h).reindex(origins.index)
+        yv = y_all.values
+        delta = P.slog(yv) - P.slog(p_last_all)
+        ok = y_all.notna().values
+        tr_pos = np.array([pos[d] for d in train_idx if ok[pos[d]]])
+        ho_pos = np.array([pos[d] for d in hold_idx if ok[pos[d]]])
+        n_val = max(int(len(tr_pos) * 0.2), 30)
+        fit_pos, val_pos = tr_pos[:-n_val], tr_pos[-n_val:]
+        clip = (float(np.min(yv[tr_pos])), float(np.max(yv[tr_pos])) * 1.25)
+
+        def to_price(d_pred, rows):
+            return np.clip(P.slog_inv(P.slog(p_last_all[rows]) + d_pred), clip[0], clip[1])
+
+        for label, feats in (("base", feats19), ("tx", feats19 + TX_FEATS)):
+            Xv = origins[feats].values
+            sc = StandardScaler().fit(Xv[tr_pos])
+            rm = Ridge(alpha=10.0).fit(sc.transform(Xv[tr_pos]), delta[tr_pos])
+            mae_r = P.evaluate(yv[ho_pos], to_price(rm.predict(sc.transform(Xv[ho_pos])), ho_pos))["mae"]
+            best, best_vm = None, None
+            for cname, c in TX_RF_CFGS.items():
+                m = RandomForestRegressor(n_jobs=2, random_state=P.SEED, **c)
+                m.fit(Xv[fit_pos], delta[fit_pos])
+                vm = float(np.mean(np.abs(yv[val_pos] - to_price(m.predict(Xv[val_pos]), val_pos))))
+                if best_vm is None or vm < best_vm:
+                    best, best_vm = cname, vm
+            m = RandomForestRegressor(n_jobs=2, random_state=P.SEED, **TX_RF_CFGS[best])
+            m.fit(Xv[tr_pos], delta[tr_pos])
+            mae_f = P.evaluate(yv[ho_pos], to_price(m.predict(Xv[ho_pos]), ho_pos))["mae"]
+            agg["ridge"][0 if label == "base" else 1].append(mae_r)
+            agg["rf"][0 if label == "base" else 1].append(mae_f)
+    for model in ("ridge", "rf"):
+        b, t = float(np.mean(agg[model][0])), float(np.mean(agg[model][1]))
+        out[model] = dict(base=round(b, 3), tx=round(t, 3),
+                          pct=round((t - b) / b * 100, 2) if b else None)
+    return out
+
+
+def transmission_block(prepared):
+    txdf, src = _tx_load()
+    if txdf is None:
+        print("  transmission: bundled EIA-930 series not found; panel data skipped")
+        return None
+    frames = {rid: prepared[rid][1] for rid in P.REGIONS}
+    cal = frames["palo"].index
+    for rid in P.REGIONS:
+        cal = cal.union(frames[rid].index)
+    prices = {rid: frames[rid]["price"].reindex(cal) for rid in P.REGIONS}
+    last_day = max(prices[r].last_valid_index() for r in P.REGIONS)
+    cal = cal[cal <= last_day]
+    prices = {rid: prices[rid].reindex(cal) for rid in P.REGIONS}
+    spreads = {}
+    for rid in P.REGIONS:
+        others = [r for r in P.REGIONS if r != rid]
+        both = prices[others[0]].notna() & prices[others[1]].notna() & prices[rid].notna()
+        spreads[rid] = (prices[rid] - (prices[others[0]] + prices[others[1]]) / 2.0).where(both)
+    coi_spread = (prices["midc"] - prices["np15"]).where(
+        prices["midc"].notna() & prices["np15"].notna())
+
+    regions, stats, evals = {}, {}, {}
+    for rid in P.REGIONS:
+        F = frames[rid]
+        ni = txdf[TX_BA[rid]].reindex(cal)
+        regions[rid] = dict(
+            price=_tx_arr(prices[rid], 2), flow=_tx_arr(F["flow"].reindex(cal), 0),
+            swe=_tx_arr(F["swe"].reindex(cal), 2), soil=_tx_arr(F["soil"].reindex(cal), 1),
+            gas=_tx_arr(F["gas"].reindex(cal), 3), ni=_tx_arr(ni, 0),
+            spread=_tx_arr(spreads[rid], 2))
+        lv, ld = _tx_latest(ni)
+        sv, sd = _tx_latest(spreads[rid])
+        pff = prices[rid].ffill(limit=4)
+        d1 = P.slog(prices[rid].shift(-1)) - P.slog(pff)
+
+        def _corr(a, b):
+            m = np.isfinite(a.values) & np.isfinite(b.values)
+            return round(float(np.corrcoef(a.values[m], b.values[m])[0, 1]), 3) if m.sum() > 30 else None
+
+        stats[rid] = dict(
+            ba=TX_BA[rid], ba_name=TX_BA_NAME[TX_BA[rid]],
+            ni_latest=lv, ni_latest_date=ld,
+            ni_mean=round(float(ni.mean()), 1), ni_min=round(float(ni.min()), 1),
+            ni_max=round(float(ni.max()), 1),
+            ni_share_importing=round(float((ni < 0).mean()), 3),
+            spread_latest=sv, spread_latest_date=sd,
+            spread_mean=round(float(spreads[rid].mean()), 2),
+            spread_mean_abs=round(float(spreads[rid].abs().mean()), 2),
+            spread_p95_abs=round(float(np.nanpercentile(np.abs(spreads[rid].dropna()), 95)), 2),
+            corr_ni_lag1=_corr(ni.shift(1).reindex(cal), d1),
+            corr_spread_lag1=_corr(spreads[rid].shift(1), d1))
+        print(f"  transmission {rid}: evaluating features ...", flush=True)
+        evals[rid] = _tx_eval(rid, F, txdf[TX_BA[rid]], spreads[rid])
+    pooled = {}
+    for model in ("ridge", "rf"):
+        b = float(np.mean([evals[r][model]["base"] for r in P.REGIONS]))
+        t = float(np.mean([evals[r][model]["tx"] for r in P.REGIONS]))
+        pooled[model] = dict(base=round(b, 3), tx=round(t, 3),
+                             pct=round((t - b) / b * 100, 2) if b else None)
+
+    corridors = []
+    for c in TX_CORRIDORS:
+        flow = txdf[c["flow_ba"]].reindex(cal)
+        fv, fd = _tx_latest(flow)
+        sp = coi_spread if c["spread_kind"] == "pair_midc_np15" else spreads[c["spread_kind"].replace("region_", "")]
+        sv, sd = _tx_latest(sp)
+        corridors.append(dict(
+            id=c["id"], name=c["name"], path=c["path"], flow_ba=c["flow_ba"],
+            flow_label=c["flow_label"], note=c["note"],
+            latest_flow=fv, latest_flow_date=fd,
+            latest_spread=sv, latest_spread_date=sd,
+            spread_p95_abs=round(float(np.nanpercentile(np.abs(sp.dropna()), 95)), 2)
+            if sp.notna().sum() > 30 else None))
+    return dict(
+        source=("EIA Hourly Electric Grid Monitor (EIA-930) six month files, "
+                "Total Interchange (adjusted series), hourly values averaged to daily; "
+                "file used: " + src),
+        ba=TX_BA, ba_name=TX_BA_NAME, features=TX_FEATS,
+        dates=[str(d.date()) for d in cal],
+        regions=regions, coi_spread=_tx_arr(coi_spread, 2),
+        corridors=corridors, stats=stats, eval=evals, pooled_eval=pooled)
+
+
 def main():
     ice = P.fetch_ice_prices()
     gas = P.fetch_henry_hub()
@@ -917,6 +1130,14 @@ def main():
         print(f"  weekly: {wk['n_periods']} weeks, holdout from {wk['holdout_start']}; "
               f"monthly: {mo['n_periods']} months, holdout from {mo['holdout_start']}; "
               f"regimes: k={ex['regimes']['k']} sil={ex['regimes']['silhouette']}")
+
+    print("=== transmission ===", flush=True)
+    extra["transmission"] = transmission_block(prepared)
+    if extra["transmission"] is not None:
+        pe = extra["transmission"]["pooled_eval"]
+        print(f"  transmission feature test, pooled holdout MAE: ridge "
+              f"{pe['ridge']['base']} -> {pe['ridge']['tx']} ({pe['ridge']['pct']:+.2f}%), "
+              f"random forest {pe['rf']['base']} -> {pe['rf']['tx']} ({pe['rf']['pct']:+.2f}%)")
 
     # ---- build metadata for the energy MLOps panel: every value below is
     # produced by THIS run (timestamp, data spans, model selections, drift) --

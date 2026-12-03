@@ -314,6 +314,24 @@ def region_page(rid):
     <table class="hts-tbl" id="fl-tbl"></table>
   </section>
 
+  <section class="hts-sec htlp-off" id="hts-sec-transmission">
+    <h2>Transmission — corridors, interchange and price spread</h2>
+    <p class="hts-note">A hub price is set by the generation that can actually reach the hub. When a transmission corridor fills up, cheap power next door cannot get in, local plants set the price, and the prices of linked hubs split apart. That split is the hub price spread: this hub's price minus the mean of the other two hubs. The map draws the three real corridors that tie these hubs together at their real geography. Line colour follows the size of the spread on the selected day, with gold and red marking days when the corridor's hubs were priced far apart. Press play and the record steps forward day by day: price, river flow, snowpack, soil, gas, interchange and spread all move together, so the spring melt, the rise in river flow and the response of price can be watched in one pass. <span id="tx-intro"></span></p>
+    <div style="position:relative">
+      <canvas id="cv-txmap" class="hts-cv" width="1320" height="620"></canvas>
+      <div id="tx-tip" style="position:absolute;display:none;pointer-events:none;background:#0B2239;border:1px solid #3A4A5E;border-radius:6px;padding:7px 9px;font:12px Arial;color:#E6EDF5;max-width:300px;z-index:5"></div>
+    </div>
+    <div class="hts-ctl">
+      <button id="tx-play">▶ Play</button><button id="tx-prev">◀ Step</button><button id="tx-next">Step ▶</button>
+      <input type="range" id="tx-scrub" min="0" max="100" value="100" style="flex:1;min-width:160px">
+    </div>
+    <p class="hts-note" id="tx-read"></p>
+    <h3>Net interchange and hub price spread — this region</h3>
+    <canvas id="cv-txchart" class="hts-cv" width="1320" height="250"></canvas>
+    <table class="hts-tbl" id="tx-tbl" style="margin-top:10px"></table>
+    <p class="hts-note">Interchange comes from the EIA Hourly Electric Grid Monitor (EIA 930) six month files: Total Interchange, adjusted series, hourly values averaged to daily. Positive means the balancing area exported more than it imported that day; negative means it leaned on its neighbours. Corridor readouts are balancing area totals, not metered flow on a single line: the California Oregon Intertie readout pairs Bonneville Power net interchange with the Mid Columbia minus NP15 price spread, Path 26 pairs California ISO net interchange with the NP15 spread, and West of River pairs Arizona Public Service net interchange with the Palo Verde spread. Model test, recomputed at every build with the table above: four transmission features (interchange lag and 7 day mean, spread lag and 7 day mean) were added to the shipped 19 features and scored with ridge and Random Forest on the same origins, split and holdout as the shipped models. The result was mixed across regions and models, so the shipped models keep the original feature set, and the transmission data is published on this panel instead of being hidden inside the models.</p>
+  </section>
+
   <section class="hts-sec htlp-off" id="hts-sec-mlops">
     <h2>MLOps — retraining status</h2>
     <table class="hts-tbl" id="mlops-tbl"></table>
@@ -331,7 +349,7 @@ def region_page(rid):
   </section>
 
   <!-- ht-lazypanels v1 -->
-  <div id="htlp-bar" role="group" aria-label="Region panels"><span class="htlp-t">PANELS</span><button type="button" class="htlp-btn" aria-pressed="false">3D terrain</button><button type="button" class="htlp-btn" aria-pressed="false">Price history</button><button type="button" class="htlp-btn" aria-pressed="false">Moving forecast</button><button type="button" class="htlp-btn" aria-pressed="false">7-day forecast</button><button type="button" class="htlp-btn" aria-pressed="false">Model statistics</button><button type="button" class="htlp-btn" aria-pressed="false">Model compare</button><button type="button" class="htlp-btn" aria-pressed="false">Feature ablation</button><button type="button" class="htlp-btn" aria-pressed="false">Weekly outlook</button><button type="button" class="htlp-btn" aria-pressed="false">Monthly outlook</button><button type="button" class="htlp-btn" aria-pressed="false">Yearly outlook</button><button type="button" class="htlp-btn" aria-pressed="false">Drift</button><button type="button" class="htlp-btn" aria-pressed="false">Confidence band</button><button type="button" class="htlp-btn" aria-pressed="false">Forecast surface in 3D</button><button type="button" class="htlp-btn" aria-pressed="false">Multi-factor correlation</button><button type="button" class="htlp-btn" aria-pressed="false">Features affecting price</button><button type="button" class="htlp-btn" aria-pressed="false">Market regimes</button><button type="button" class="htlp-btn" aria-pressed="false">Conditions</button><button type="button" class="htlp-btn" aria-pressed="false">MLOps</button><button type="button" class="htlp-btn" aria-pressed="false">Region notebook</button></div>
+  <div id="htlp-bar" role="group" aria-label="Region panels"><span class="htlp-t">PANELS</span><button type="button" class="htlp-btn" aria-pressed="false">3D terrain</button><button type="button" class="htlp-btn" aria-pressed="false">Price history</button><button type="button" class="htlp-btn" aria-pressed="false">Moving forecast</button><button type="button" class="htlp-btn" aria-pressed="false">7-day forecast</button><button type="button" class="htlp-btn" aria-pressed="false">Model statistics</button><button type="button" class="htlp-btn" aria-pressed="false">Model compare</button><button type="button" class="htlp-btn" aria-pressed="false">Feature ablation</button><button type="button" class="htlp-btn" aria-pressed="false">Weekly outlook</button><button type="button" class="htlp-btn" aria-pressed="false">Monthly outlook</button><button type="button" class="htlp-btn" aria-pressed="false">Yearly outlook</button><button type="button" class="htlp-btn" aria-pressed="false">Drift</button><button type="button" class="htlp-btn" aria-pressed="false">Confidence band</button><button type="button" class="htlp-btn" aria-pressed="false">Forecast surface in 3D</button><button type="button" class="htlp-btn" aria-pressed="false">Multi-factor correlation</button><button type="button" class="htlp-btn" aria-pressed="false">Features affecting price</button><button type="button" class="htlp-btn" aria-pressed="false">Market regimes</button><button type="button" class="htlp-btn" aria-pressed="false">Conditions</button><button type="button" class="htlp-btn" aria-pressed="false">Transmission</button><button type="button" class="htlp-btn" aria-pressed="false">MLOps</button><button type="button" class="htlp-btn" aria-pressed="false">Region notebook</button></div>
   <script>
   // ht-lazypanels v1 toggle (energy port of the river loader): the river
   // loader additionally lazy-boots each panel's own scripts on first open;
@@ -339,7 +357,7 @@ def region_page(rid):
   // fires the window resize handler instead (drawAll) to size canvases that
   // were hidden at load. Toggle semantics otherwise match the river pages.
   (function () {{
-    var CFG = [{{sec:"hts-sec-terrain"}},{{sec:"hts-sec-hydro"}},{{sec:"hts-sec-moving"}},{{sec:"hts-sec-fc"}},{{sec:"hts-sec-models"}},{{sec:"hts-sec-compare"}},{{sec:"hts-sec-ablation"}},{{sec:"hts-sec-weekly"}},{{sec:"hts-sec-monthly"}},{{sec:"hts-sec-yearly"}},{{sec:"hts-sec-drift"}},{{sec:"hts-sec-band"}},{{sec:"hts-sec-3dchart"}},{{sec:"hts-sec-corr"}},{{sec:"hts-sec-featimp"}},{{sec:"hts-sec-clusters"}},{{sec:"hts-sec-cond"}},{{sec:"hts-sec-mlops"}},{{sec:"hts-sec-notebook"}}];
+    var CFG = [{{sec:"hts-sec-terrain"}},{{sec:"hts-sec-hydro"}},{{sec:"hts-sec-moving"}},{{sec:"hts-sec-fc"}},{{sec:"hts-sec-models"}},{{sec:"hts-sec-compare"}},{{sec:"hts-sec-ablation"}},{{sec:"hts-sec-weekly"}},{{sec:"hts-sec-monthly"}},{{sec:"hts-sec-yearly"}},{{sec:"hts-sec-drift"}},{{sec:"hts-sec-band"}},{{sec:"hts-sec-3dchart"}},{{sec:"hts-sec-corr"}},{{sec:"hts-sec-featimp"}},{{sec:"hts-sec-clusters"}},{{sec:"hts-sec-cond"}},{{sec:"hts-sec-transmission"}},{{sec:"hts-sec-mlops"}},{{sec:"hts-sec-notebook"}}];
     CFG.forEach(function (cfg, i) {{
       var btn = document.querySelectorAll('.htlp-btn')[i];
       var el = document.getElementById(cfg.sec);
