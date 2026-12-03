@@ -121,3 +121,42 @@ deploy-hydrotwin-merged-aws-v2.yml, verify live, river pages untouched.
       data behaviour, shown as gaps, never filled.
 - [ ] Push to hydrotwin-merged + dispatch workflow
 - [ ] Live verification (3 region pages + river unchanged)
+
+## Deploy attempt 1 (run 47205783331) — FAILED at build step, fixed
+- Steps 5 (data refresh) and 6 (pipeline retrain) succeeded. Step 7 (Build merged site) failed:
+  `gen_energy_extra.py` line 1147 `KeyError: 'drift'` — the pre-existing region metadata loop
+  `for rid, ex in extra.items()` iterated the new shared `extra["transmission"]` block, which has
+  no per-region "drift" entry. The transmission block itself computed fine in that run
+  (in-build pooled eval: ridge 11.048 -> 11.262 (+1.93%), RF 8.725 -> 8.613 (-1.28%); mixed,
+  consistent with the local test and the no-ship decision).
+- Fix: skip `rid == "transmission"` in that loop. Pushed as commit 37ad5d705b; deploy re-dispatched.
+
+## Deploy attempt 2 (run 47209341729) — SUCCESS, verified live 2026-12-03
+- Run https://github.com/saurabhkulkarni77/hydrotwin-site/actions/runs/47209341729 completed
+  success: data refresh, pipeline retrain, Build merged site (with the metadata loop fix),
+  S3 sync, CloudFront invalidation and the workflow verify step all passed.
+- Live checks against https://dswtjx0b2amme.cloudfront.net:
+  - energy/palo.html, energy/np15.html, energy/midc.html each contain the
+    `hts-sec-transmission` section and the Transmission panel button.
+  - energy/energy_extra.js contains the transmission block: 1,792 days
+    (2022-01-01 to 2026-11-27), 3 corridors (California Oregon Intertie,
+    Path 26 (NP15 toward SP15), West of River (Path 46)), features list and eval.
+  - River page stations/USGS-01463500.html md5 314bc222b9e36f8e82580a2d46e3d46c,
+    4,113,408 bytes: byte identical to the pre deploy baseline. River untouched.
+  - Playwright render of the live Palo Verde page: panel opens, corridor map canvas
+    (1142x470) and dual chart canvas (1142x250) draw at real geography, stats table
+    13 rows, Play advances the day (screenshot showed 2022-03-22 mid animation with
+    price, flow, SWE, soil, gas, interchange and spread readouts in sync), scrub
+    slider spans 1,792 days, zero console errors.
+- In-build feature test on the refreshed data (recomputed by gen_energy_extra.py in
+  this deploy, published on the panel): Palo Verde ridge 10.071 -> 10.350 (+2.77%),
+  RF 9.138 -> 9.098 (-0.44%); NP15 ridge 9.519 -> 9.345 (-1.83%), RF 7.462 -> 7.214
+  (-3.33%); Mid-Columbia ridge 12.463 -> 12.063 (-3.21%), RF 9.141 -> 9.195 (+0.59%);
+  pooled ridge 10.684 -> 10.586 (-0.92%), RF 8.580 -> 8.502 (-0.91%). Mixed across
+  regions and models again (Palo Verde ridge and Mid-Columbia RF worse), so the
+  no-ship decision stands: shipped models keep the original 19 features, the
+  transmission data, map, animation and this test are published on the panel.
+- Raw EIA-930 six month staging CSVs (480 MB, build/energy_inputs/eia_stage/) were
+  local only, never pushed, and deleted after the successful deploy; the aggregated
+  daily series (build/energy_inputs/data/transmission_daily.csv) is in the repo and
+  the download method and URLs are recorded above.
