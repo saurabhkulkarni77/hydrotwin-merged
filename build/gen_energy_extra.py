@@ -1143,6 +1143,8 @@ def main():
     # produced by THIS run (timestamp, data spans, model selections, drift) --
     meta_regions = {}
     for rid, ex in extra.items():
+        if rid == "transmission":
+            continue  # shared cross region block, not a region entry
         dmax_f, dmax_v = None, 0.0
         for f, d in ex["drift"].items():
             if abs(d["shift_std"]) > dmax_v:
