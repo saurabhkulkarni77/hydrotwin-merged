@@ -207,3 +207,23 @@ deploy-hydrotwin-merged-aws-v2.yml, verify live, river pages untouched.
       hub-view screenshots show lattice towers with sagging conductors
       standing on the loaded photorealistic terrain at Palo Verde and
       Sacramento; zero console errors on all three pages.
+- [x] Pushed build/build_site.py + this log to hydrotwin-merged
+      (commit 8ba55ed9c7); deploy workflow run 47248833883 in
+      hydrotwin-site: SUCCESS (data refresh extended the series to
+      1,797 days, latest transmission day 2026-12-02).
+- [x] LIVE verification (Playwright, live origin, route interception):
+      all three scene pages build __htTxScene with the same tower /
+      instance counts as local; latest-day (2026-12-02) states: AZPS
+      -2,375 MW import dir -1 speed 366; CISO -3,831 MW import dir -1
+      speed 266 (= 90 + 430 x 3831/9378 exactly); BPAT +845 MW export
+      dir +1 speed 117 (= 90 + 430 x 845/13289 exactly); pulse heights
+      70-75 m; pulses move between frames; zero console errors on all
+      three pages. Live screenshots: NP15 hub view shows both tower
+      lines standing on the loaded Sacramento terrain (COI north, Path
+      26 south); Mid-Columbia wide view shows the COI line leaving The
+      Dalles southward across the loaded terrain. Towers/lines are
+      independent scene objects and render whether or not the
+      photorealistic tiles stream in.
+- [x] River integrity after deploy: live stations/USGS-01463500.html
+      md5 314bc222b9e36f8e82580a2d46e3d46c, 4,113,408 bytes — byte
+      identical to the pre-change baseline.
