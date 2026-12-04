@@ -122,6 +122,34 @@ HUB_GEO = {
 }
 
 
+# Per-region sentence for the 3D scene pages describing the transmission
+# towers drawn there (ht-energy-scene v2). The corridors named are the
+# TX_CORRIDORS of gen_energy_extra.py that touch each hub.
+TX_SCENE_NOTE = {
+    "palo": "Lattice transmission towers leave the hub along the real West of "
+            "River (Path 46) corridor toward the Colorado River, and pulses "
+            "travel their conductors with the day's Arizona Public Service "
+            "net interchange (EIA-930): gold flows out of the hub on "
+            "exporting days, cyan flows in on importing days, faster when "
+            "the interchange is larger. Step days with the POWER FLOW "
+            "controls below.",
+    "np15": "Lattice transmission towers leave Sacramento along the real "
+            "corridors — the California Oregon Intertie north toward Oregon "
+            "and Path 26 south — and pulses travel their conductors with the "
+            "day's California ISO net interchange (EIA-930): gold flows out "
+            "of the hub on exporting days, cyan flows in on importing days, "
+            "faster when the interchange is larger. Step days with the "
+            "POWER FLOW controls below.",
+    "midc": "Lattice transmission towers leave The Dalles along the real "
+            "California Oregon Intertie south toward California, and pulses "
+            "travel their conductors with the day's Bonneville Power net "
+            "interchange (EIA-930): gold flows out of the hub on exporting "
+            "days, cyan flows in on importing days, faster when the "
+            "interchange is larger. Step days with the POWER FLOW controls "
+            "below.",
+}
+
+
 def _ion_token():
     """The Cesium Ion client token the river 3D pages themselves ship with
     (asset 2275207, Google Photorealistic 3D Tiles) — copied from the river
@@ -164,7 +192,7 @@ def region_page(rid):
 
   <section class="hts-sec htlp-off" id="hts-sec-terrain">
     <h2>3D terrain — this hub in photorealistic 3D</h2>
-    <p class="hts-note">The same Google Photorealistic 3D Tiles terrain the river 3D pages use (Three.js + the NASA AMMOS tile renderer, Cesium ion), seated at this hub's real geography: {HUB_GEO[rid]["place"]} · {HUB_GEO[rid]["lat"]:.4f}° N, {abs(HUB_GEO[rid]["lon"]):.4f}° W — with a gold pin on the hub and this region's live price summary, and Enter VR on a headset. <a href="{rid}-3d.html" style="color:#8FC1F2">Open the 3D terrain scene →</a></p>
+    <p class="hts-note">The same Google Photorealistic 3D Tiles terrain the river 3D pages use (Three.js + the NASA AMMOS tile renderer, Cesium ion), seated at this hub's real geography: {HUB_GEO[rid]["place"]} · {HUB_GEO[rid]["lat"]:.4f}° N, {abs(HUB_GEO[rid]["lon"]):.4f}° W — with a gold pin on the hub and this region's live price summary, lattice transmission towers leaving the hub along its real corridor with power flow animated from the day's EIA-930 net interchange, and Enter VR on a headset. <a href="{rid}-3d.html" style="color:#8FC1F2">Open the 3D terrain scene →</a></p>
   </section>
 
   <section class="hts-sec htlp-off" id="hts-sec-hydro">
@@ -345,7 +373,7 @@ def region_page(rid):
     <h3>Known limitations</h3>
     <ul class="hts-note" id="nb-limits" style="margin:0;padding-left:18px"></ul>
     <h3>What still differs from the river pages</h3>
-    <p class="hts-note">Yearly outlook: the river twin fits yearly models on 25 years of flow; this region has only a few years of price history (the yearly panel states the exact span), so the yearly outlook here is a monthly climatology with its year to year spread, checked by leave-one-year-out validation instead of holdout scores — no fitted yearly model is claimed; a seasonal ARIMA line fit on the monthly series is drawn next to it for comparison, with its own expanding window fold scores, because SARIMA is the river roster's yearly winner. 3D scene: the region's 3D page uses the same Google Photorealistic 3D Tiles scene as the river 3D pages, placed at the hub's real geography, but a price hub has no gauge reach, water surface or rating curve, so the scene carries the hub marker and the price panels rather than flow ribbons and flood layers. Clusters: the river panel clusters stations; the energy panel clusters days into market regimes (above), which is the genuine equivalent for three regions.</p>
+    <p class="hts-note">Yearly outlook: the river twin fits yearly models on 25 years of flow; this region has only a few years of price history (the yearly panel states the exact span), so the yearly outlook here is a monthly climatology with its year to year spread, checked by leave-one-year-out validation instead of holdout scores — no fitted yearly model is claimed; a seasonal ARIMA line fit on the monthly series is drawn next to it for comparison, with its own expanding window fold scores, because SARIMA is the river roster's yearly winner. 3D scene: the region's 3D page uses the same Google Photorealistic 3D Tiles scene as the river 3D pages, placed at the hub's real geography, but a price hub has no gauge reach, water surface or rating curve, so the scene carries the hub marker, the price panels and the transmission corridor's lattice towers with animated power flow rather than flow ribbons and flood layers. Clusters: the river panel clusters stations; the energy panel clusters days into market regimes (above), which is the genuine equivalent for three regions.</p>
   </section>
 
   <!-- ht-lazypanels v1 -->
@@ -479,12 +507,19 @@ __LAZY_CSS__
  #fcctl button.on{background:#2E9B57;border-color:#7AE07A;color:#fff}
  #fcctl .rd{font:600 12.5px Arial;color:#FFD24D;white-space:nowrap}
  #fcctl .lb{font:700 11px Arial;color:#8FC1F2;letter-spacing:.05em}
+ #hud #txctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+ #txctl button{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:#23466E;color:#E6EDF5;font:600 12.5px Arial;cursor:pointer}
+ #txctl button.on{background:#2E9B57;border-color:#7AE07A;color:#fff}
+ #txctl .rd{font:600 12.5px Arial;color:#FFD24D;white-space:normal}
+ #txctl .lb{font:700 11px Arial;color:#8FC1F2;letter-spacing:.05em}
+ #txctl input[type=range]{flex:1 1 110px;min-width:90px;accent-color:#FFD24D}
  .hte-panel{position:fixed;z-index:6;background:rgba(12,18,28,.93);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;color:#E6EDF5;box-shadow:0 8px 30px rgba(0,0,0,.45)}
  .hte-panel h3{margin:0 0 8px;font-size:13.5px;color:#fff}
  .hte-panel .note{color:#9FB3C8;font-size:11.5px;margin-top:8px}
  .hte-off{display:none !important}
  #pnl-fc,#pnl-hist{left:12px;bottom:120px;width:min(560px,94vw)}
  #pnl-cmp,#pnl-data{right:14px;top:150px;width:min(640px,94vw);max-height:64vh;overflow:auto}
+ #pnl-tx{left:12px;top:150px;width:min(540px,94vw);max-height:64vh;overflow:auto}
  .hte-panel canvas{width:100%;height:auto;display:block;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:8px}
  .hte-tbl{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
  .hte-tbl th,.hte-tbl td{border-bottom:1px solid rgba(255,255,255,.12);padding:2px 6px;text-align:right}
@@ -494,6 +529,7 @@ __LAZY_CSS__
  @media (max-width:760px){
    #pnl-fc,#pnl-hist{left:8px;right:8px;bottom:120px;width:auto}
    #pnl-cmp,#pnl-data{left:8px;right:8px;top:auto;bottom:120px;width:auto;max-height:52vh}
+   #pnl-tx{left:8px;right:8px;top:auto;bottom:120px;width:auto;max-height:52vh}
  }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"},"scopes":{"../vendor3d/":{"three":"../vendor3d/three.module.min.js"}}}</script>
@@ -509,8 +545,8 @@ __LAZY_CSS__
   scene the river 3D pages use, and the gold label over the pin carries the price for
   the selected forecast day. A price hub has no gauge reach, water surface or rating
   curve, so this scene carries the hub marker, the forecast playback and the price
-  panels below — the full panel set (weekly, monthly and yearly outlooks, drift,
-  market regimes and more) stays on the region page.</div>
+  panels below. __TXNOTE__ The full panel set (weekly, monthly and yearly outlooks,
+  drift, market regimes and more) stays on the region page.</div>
     <div id="live"></div>
     <div class="lfc" id="live-fc"></div>
     <div id="fcctl" role="group" aria-label="Forecast playback">
@@ -520,6 +556,14 @@ __LAZY_CSS__
       <button type="button" id="fc-next" title="Next forecast day">▶</button>
       <select id="fc-day" aria-label="Forecast day"></select>
       <span class="rd" id="fc-read"></span>
+    </div>
+    <div id="txctl" role="group" aria-label="Transmission flow playback">
+      <span class="lb">POWER FLOW</span>
+      <button type="button" id="tx-prev" title="Previous day">◀</button>
+      <button type="button" id="tx-play">▶ Play</button>
+      <button type="button" id="tx-next" title="Next day">▶</button>
+      <input type="range" id="tx-day" min="0" max="0" step="1" value="0" aria-label="Transmission day">
+      <span class="rd" id="tx-read"></span>
     </div>
   </div>
 </div>
@@ -553,7 +597,12 @@ __LAZY_CSS__
   <table class="hte-tbl" id="sdata-tbl"></table>
   <p class="note">Energy data is re-pulled and the models are retrained inside the weekly merged build (Mondays, deploy-hydrotwin-merged-aws-v2), so this page serves the latest build's snapshot — there is no in-browser retraining on the energy pages. The river pages' retrain / load-new-model / old-weights controls have no energy equivalent; this panel shows the shipped build's own status instead.</p>
 </div>
-<div id="htlp-bar" class="htlp-bar3d" role="group" aria-label="Scene panels"><span class="htlp-t">PANELS</span><button type="button" class="htlp-btn" id="pb-fc" aria-pressed="false">7-day forecast</button><button type="button" class="htlp-btn" id="pb-hist" aria-pressed="false">Price history</button><button type="button" class="htlp-btn" id="pb-cmp" aria-pressed="false">Model compare</button><button type="button" class="htlp-btn" id="pb-data" aria-pressed="false">Data &amp; models</button></div>
+<div class="hte-panel hte-off" id="pnl-tx">
+  <h3>Transmission lines — __NAME__</h3>
+  <div id="stx-body"></div>
+  <p class="note" id="stx-note"></p>
+</div>
+<div id="htlp-bar" class="htlp-bar3d" role="group" aria-label="Scene panels"><span class="htlp-t">PANELS</span><button type="button" class="htlp-btn" id="pb-fc" aria-pressed="false">7-day forecast</button><button type="button" class="htlp-btn" id="pb-hist" aria-pressed="false">Price history</button><button type="button" class="htlp-btn" id="pb-cmp" aria-pressed="false">Model compare</button><button type="button" class="htlp-btn" id="pb-data" aria-pressed="false">Data &amp; models</button><button type="button" class="htlp-btn" id="pb-tx" aria-pressed="false">Transmission lines</button></div>
 <button id="vrbtn" type="button">ENTER VR</button>
 <div id="status">Loading 3D tiles…</div>
 <div id="attr">Basemap: Google Maps · 3D tiles access: Cesium ion · Prices: HydroTwin Energy</div>
@@ -616,7 +665,9 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     $("fc-play").classList.remove("on");
   }
   function setDay(i) {
+    var prevDay = day;
     day = Math.max(-1, Math.min(FC.length - 1, i));
+    if (window.__htTxShift && day !== prevDay) window.__htTxShift(day - prevDay);
     sel.value = String(day);
     var read, hud, banner, lab;
     if (day < 0) {
@@ -808,7 +859,8 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     ["pb-fc", "pnl-fc", function () { drawFcChart(); }],
     ["pb-hist", "pnl-hist", function () { drawHistChart(); }],
     ["pb-cmp", "pnl-cmp", null],
-    ["pb-data", "pnl-data", null]
+    ["pb-data", "pnl-data", null],
+    ["pb-tx", "pnl-tx", null]
   ];
   PANELS.forEach(function (p) {
     var btn = $(p[0]), el = $(p[1]);
@@ -844,6 +896,95 @@ document.getElementById('hud-tg').addEventListener('click', function () {
       if (window.__htEnergyView) window.__htEnergyView.set(b.getAttribute("data-view"));
     });
   });
+
+  /* ---------- transmission flow: day state for the 3D towers ----------
+     Driven by window.HTE_EXTRA.transmission (EIA-930 net interchange,
+     daily, the same block the region page's Transmission panel uses).
+     The 3D module script reads window.__htTxState and listens for the
+     "ht-tx-day" event; the pulses on the conductors follow this day.
+     Stepping the forecast playback shifts this day by the same step. */
+  var TX = (X && X.transmission) || null;
+  var TXREG = TX && TX.regions ? TX.regions["__RID__"] : null;
+  var txIdx = -1, txPlaying = false, txTimer = null;
+  function txNI(i) { return (TXREG && i >= 0 && i < TXREG.ni.length) ? TXREG.ni[i] : null; }
+  function txPublish() {
+    var ni = txNI(txIdx);
+    window.__htTxState = { idx: txIdx, date: TX ? TX.dates[txIdx] : null, ni: ni,
+                           ba: TX ? TX.ba["__RID__"] : null };
+    try { window.dispatchEvent(new CustomEvent("ht-tx-day", { detail: window.__htTxState })); } catch (e) {}
+    var txt;
+    if (!TX || txIdx < 0) txt = "No transmission data in this build.";
+    else if (ni === null || ni === undefined)
+      txt = TX.dates[txIdx] + " · no interchange reading for " + TX.ba["__RID__"] + " — pulses hold";
+    else txt = TX.dates[txIdx] + " · " + TX.ba["__RID__"] + " net interchange " +
+      (ni > 0 ? "+" : "") + fmt(ni, 0) + " MW · " +
+      (ni > 0 ? "exporting — pulses flow out of the hub"
+              : ni < 0 ? "importing — pulses flow into the hub" : "balanced — pulses hold");
+    var rd = $("tx-read"); if (rd) rd.textContent = txt;
+    var pr = $("stx-read"); if (pr) pr.textContent = txt;
+    var sl = $("tx-day"); if (sl) sl.value = String(Math.max(0, txIdx));
+  }
+  function txStop() {
+    txPlaying = false;
+    if (txTimer) { clearInterval(txTimer); txTimer = null; }
+    var b = $("tx-play");
+    if (b) { b.textContent = "▶ Play"; b.classList.remove("on"); }
+  }
+  function txSetDay(i) {
+    if (!TX) return;
+    txIdx = Math.max(0, Math.min(TX.dates.length - 1, i));
+    txPublish();
+  }
+  window.__htTxShift = function (d) { if (TX && txIdx >= 0) txSetDay(txIdx + d); };
+  if (TX && TXREG) {
+    var txSlider = $("tx-day");
+    txSlider.max = String(TX.dates.length - 1);
+    txSlider.addEventListener("input", function () { txStop(); txSetDay(parseInt(txSlider.value, 10)); });
+    $("tx-prev").addEventListener("click", function () { txStop(); txSetDay(txIdx - 1); });
+    $("tx-next").addEventListener("click", function () { txStop(); txSetDay(txIdx + 1); });
+    $("tx-play").addEventListener("click", function () {
+      if (txPlaying) { txStop(); return; }
+      txPlaying = true;
+      this.textContent = "❚❚ Pause"; this.classList.add("on");
+      if (txIdx >= TX.dates.length - 1) txSetDay(0);
+      txTimer = setInterval(function () {
+        if (txIdx >= TX.dates.length - 1) { txStop(); return; }
+        txSetDay(txIdx + 1);
+      }, 150);
+    });
+    var HUBLL = [__LATV__, __LONV__];
+    var nearHub = function (p) {
+      return Math.abs(p[0] - HUBLL[0]) < 0.05 && Math.abs(p[1] - HUBLL[1]) < 0.05;
+    };
+    var mine = (TX.corridors || []).filter(function (c) {
+      return nearHub(c.path[0]) || nearHub(c.path[c.path.length - 1]);
+    });
+    $("stx-body").innerHTML =
+      '<div id="stx-read" style="color:#FFD24D;font-weight:600;margin-bottom:6px"></div>' +
+      mine.map(function (c) {
+        return '<div style="margin-bottom:6px"><b>' + c.name + '</b> — ' + c.note +
+          '. Latest ' + c.flow_label + ': ' +
+          (c.latest_flow === null || c.latest_flow === undefined ? "—"
+           : ((c.latest_flow > 0 ? "+" : "") + fmt(c.latest_flow, 0) + " MW")) +
+          (c.latest_flow_date ? " · " + c.latest_flow_date : "") + '</div>';
+      }).join("");
+    $("stx-note").textContent = "The towers in this scene follow the real corridor " +
+      "geography out of the hub: procedural lattice towers at scene scale along " +
+      "about the first 5 km of line, with sagging conductors between the crossarm " +
+      "tips. Gold pulses mean this region's balancing authority is a net exporter " +
+      "that day and flow out of the hub; cyan pulses mean a net importer and flow " +
+      "in. Pulse speed scales with the size of the day's net interchange (EIA-930, " +
+      "the series on the region page's Transmission panel). Step days with the " +
+      "POWER FLOW controls at the top of the scene, or with the forecast playback.";
+    var lastV = -1;
+    for (var vi = TXREG.ni.length - 1; vi >= 0; vi--)
+      if (TXREG.ni[vi] !== null && TXREG.ni[vi] !== undefined) { lastV = vi; break; }
+    txSetDay(lastV >= 0 ? lastV : TX.dates.length - 1);
+  } else {
+    ["txctl", "pb-tx"].forEach(function (id) {
+      var el = $(id); if (el) el.style.display = "none";
+    });
+  }
 
   setDay(-1);
 })();
@@ -959,6 +1100,259 @@ document.getElementById('hud-tg').addEventListener('click', function () {
       const p = window.__htEnergyLabelPending;
       drawHubLabel(p[0], p[1]);
     }
+    // ---- transmission towers + animated flow (ht-energy-scene v2) ----
+    // Lattice towers leave the hub along the real corridor geography in
+    // window.HTE_EXTRA.transmission (the same block the region page's
+    // Transmission panel uses). Conductors are catenary-sagged curves
+    // between tower crossarm tips; pulses travel the top conductor with
+    // direction and speed from the selected day's EIA-930 net
+    // interchange for this region's balancing authority, published by
+    // the UI script as window.__htTxState ("ht-tx-day" events update it
+    // live). All geometry is procedural — no external assets — and the
+    // towers are plain scene objects, so they render whether or not the
+    // photorealistic tiles arrive.
+    let txAdvance = function () {};
+    try {
+      const TXD = (window.HTE_EXTRA || {}).transmission;
+      if (TXD && TXD.corridors && TXD.regions) {
+        const RID = "__RID__";
+        const oE = ecef(LAT, LON, 0);
+        const p0 = LAT * Math.PI / 180, l0 = LON * Math.PI / 180;
+        const B = {
+          east: [-Math.sin(l0), Math.cos(l0), 0],
+          up: [Math.cos(p0) * Math.cos(l0), Math.cos(p0) * Math.sin(l0), Math.sin(p0)],
+          south: [Math.sin(p0) * Math.cos(l0), Math.sin(p0) * Math.sin(l0), -Math.cos(p0)] };
+        const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        function toLocal(lat, lon) {
+          // corridor ground points are evaluated at the hub's own
+          // ellipsoidal ground height (ELEV + GEOID), the same flat
+          // seating the hub pole uses: scene y ~ 0 along the line,
+          // instead of the bare ellipsoid surface, which sits
+          // ELEV + GEOID metres below the real terrain.
+          const e = ecef(lat, lon, ELEV + GEOID);
+          const d = [e[0] - oE[0], e[1] - oE[1], e[2] - oE[2]];
+          return new T3.Vector3(dot3(B.east, d),
+                                dot3(B.up, d) - (ELEV + GEOID),
+                                dot3(B.south, d));
+        }
+        // corridors touching this hub, oriented away from it
+        const mine = [];
+        for (const c of TXD.corridors) {
+          const path = c.path.map(q => [q[0], q[1]]);
+          const dA = Math.hypot(path[0][0] - LAT, path[0][1] - LON);
+          const dB = Math.hypot(path[path.length - 1][0] - LAT,
+                                path[path.length - 1][1] - LON);
+          if (Math.min(dA, dB) > 0.05) continue;
+          if (dB < dA) path.reverse();
+          mine.push({ id: c.id, name: c.name,
+                      pts: path.map(q => toLocal(q[0], q[1])) });
+        }
+        if (mine.length) {
+          // lattice tower member table (tower frame: x = crossarm axis,
+          // z = line direction, y = up; metres, scene scale ~85 m tall)
+          const LVL = [[0, 13.0], [18, 9.5], [36, 6.8], [52, 4.6],
+                       [64, 3.9], [78, 3.3], [85, 3.0]];
+          const wAt = y => {
+            for (let i = 0; i < LVL.length - 1; i++) {
+              const a = LVL[i], b = LVL[i + 1];
+              if (y >= a[0] && y <= b[0])
+                return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]);
+            }
+            return 3.0;
+          };
+          const MEMBERS = [];
+          const beam = (a, b, t) =>
+            MEMBERS.push([a[0], a[1], a[2], b[0], b[1], b[2], t]);
+          for (const sx of [-1, 1]) for (const sz of [-1, 1])
+            for (let i = 0; i < LVL.length - 1; i++) {
+              const y1 = LVL[i][0], y2 = LVL[i + 1][0];
+              beam([sx * wAt(y1), i === 0 ? -25 : y1, sz * wAt(y1) * 0.78],
+                   [sx * wAt(y2), y2, sz * wAt(y2) * 0.78], i === 0 ? 1.5 : 1.0);
+            }
+          for (const y of [18, 36, 52, 64, 78]) {
+            const w = wAt(y), d = w * 0.78;
+            beam([-w, y, -d], [w, y, -d], 0.7); beam([-w, y, d], [w, y, d], 0.7);
+            beam([-w, y, -d], [-w, y, d], 0.7); beam([w, y, -d], [w, y, d], 0.7);
+          }
+          for (const pr of [[0, 18], [18, 36], [36, 52]]) {
+            const w1 = wAt(pr[0]), w2 = wAt(pr[1]), d1 = w1 * 0.78, d2 = w2 * 0.78;
+            for (const s of [-1, 1]) {
+              beam([-w1, pr[0], s * d1], [w2, pr[1], s * d2], 0.55);
+              beam([w1, pr[0], s * d1], [-w2, pr[1], s * d2], 0.55);
+              beam([s * w1, pr[0], -d1], [s * w2, pr[1], d2], 0.55);
+              beam([s * w1, pr[0], d1], [s * w2, pr[1], -d2], 0.55);
+            }
+          }
+          const ARMS = [62, 72, 82];
+          for (const y of ARMS) {
+            beam([-24, y, 0], [24, y, 0], 1.0);
+            for (const s of [-1, 1]) {
+              beam([s * 16, y, 0], [s * 3.5, y - 10, 0], 0.6);
+              beam([s * 22, y, 0], [s * 22, y - 3, 0], 0.5);
+            }
+          }
+          beam([-6, 85, 0], [6, 85, 0], 0.8);
+          beam([-5, 85, 0], [-5, 89, 0], 0.6); beam([5, 85, 0], [5, 89, 0], 0.6);
+          const ATTACH = [];
+          for (const y of ARMS) for (const s of [-1, 1]) ATTACH.push([s * 22, y - 3, 0]);
+          ATTACH.push([-5, 89, 0], [5, 89, 0]);
+          // member matrices (unit box stretched between two points)
+          const upAxis = new T3.Vector3(0, 1, 0);
+          const MEMBER_MATS = MEMBERS.map(m => {
+            const a = new T3.Vector3(m[0], m[1], m[2]);
+            const b = new T3.Vector3(m[3], m[4], m[5]);
+            const dir = b.clone().sub(a), len = dir.length();
+            const q = new T3.Quaternion().setFromUnitVectors(upAxis, dir.normalize());
+            return new T3.Matrix4().compose(
+              a.add(b).multiplyScalar(0.5), q, new T3.Vector3(m[6], len, m[6]));
+          });
+          // place towers along each corridor; conductors between them
+          const SPACING = 450, EXTENT = 5400, FIRST = 130;
+          const instMats = [], linePos = [], pulsePaths = [];
+          let towerCount = 0;
+          for (const cor of mine) {
+            const pts = cor.pts, cum = [0];
+            for (let i = 1; i < pts.length; i++)
+              cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+            const total = cum[cum.length - 1];
+            function pointAt(s) {
+              let i = 1;
+              while (i < cum.length - 1 && cum[i] < s) i++;
+              const f = (s - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]);
+              return pts[i - 1].clone().lerp(pts[i], f);
+            }
+            const towers = [];
+            for (let s = FIRST; s <= Math.min(EXTENT, total); s += SPACING) {
+              const pos = pointAt(s), ahead = pointAt(Math.min(total, s + 40));
+              // seat the tower on the tangent-plane ground at its own
+              // lat/lon: interpolating y between distant waypoints would
+              // sink far towers by the Earth-curvature drop of the
+              // waypoint leg (hundreds of metres over ~90 km).
+              pos.y = toLocal(LAT + (-pos.z) / 111132.92,
+                              LON + pos.x / (111319.49 * Math.cos(p0))).y;
+              const theta = Math.atan2(ahead.x - pos.x, ahead.z - pos.z);
+              towers.push({ pos, theta });
+              const tr = new T3.Matrix4().makeTranslation(pos.x, pos.y, pos.z)
+                .multiply(new T3.Matrix4().makeRotationY(theta));
+              for (const mm of MEMBER_MATS) instMats.push(tr.clone().multiply(mm));
+            }
+            towerCount += towers.length;
+            const world = towers.map(tw => {
+              const rot = new T3.Matrix4().makeRotationY(tw.theta);
+              return ATTACH.map(a => new T3.Vector3(a[0], a[1], a[2])
+                .applyMatrix4(rot).add(tw.pos));
+            });
+            const sagMid = (A, Bv) => {
+              const mid = A.clone().add(Bv).multiplyScalar(0.5);
+              mid.y -= A.distanceTo(Bv) * 0.032;
+              return mid;
+            };
+            for (let k = 0; k + 1 < towers.length; k++)
+              for (let a = 0; a < ATTACH.length; a++) {
+                const curve = new T3.QuadraticBezierCurve3(
+                  world[k][a], sagMid(world[k][a], world[k + 1][a]), world[k + 1][a]);
+                const sp = curve.getPoints(18);
+                for (let j = 0; j + 1 < sp.length; j++)
+                  linePos.push(sp[j].x, sp[j].y, sp[j].z,
+                               sp[j + 1].x, sp[j + 1].y, sp[j + 1].z);
+              }
+            const gi = ATTACH.findIndex(a => a[0] === 22 && a[1] === 79);
+            const curves = [];
+            for (let k = 0; k + 1 < towers.length; k++)
+              curves.push(new T3.QuadraticBezierCurve3(
+                world[k][gi], sagMid(world[k][gi], world[k + 1][gi]), world[k + 1][gi]));
+            const lens = curves.map(c => c.getLength());
+            pulsePaths.push({ curves, lens, total: lens.reduce((x, y) => x + y, 0) });
+          }
+          const towerMesh = new T3.InstancedMesh(
+            new T3.BoxGeometry(1, 1, 1),
+            new T3.MeshBasicMaterial({ color: 0xc9d4df }), instMats.length);
+          instMats.forEach((m, i) => towerMesh.setMatrixAt(i, m));
+          towerMesh.instanceMatrix.needsUpdate = true;
+          towerMesh.frustumCulled = false;
+          scene.add(towerMesh);
+          const lg = new T3.BufferGeometry();
+          lg.setAttribute("position", new T3.Float32BufferAttribute(linePos, 3));
+          const conductors = new T3.LineSegments(
+            lg, new T3.LineBasicMaterial({ color: 0x252c31 }));
+          conductors.frustumCulled = false;
+          scene.add(conductors);
+          // flow pulses (soft glow sprites travelling the top conductor)
+          const glowC = document.createElement("canvas");
+          glowC.width = glowC.height = 64;
+          const gg = glowC.getContext("2d");
+          const grad = gg.createRadialGradient(32, 32, 2, 32, 32, 30);
+          grad.addColorStop(0, "rgba(255,255,255,1)");
+          grad.addColorStop(0.4, "rgba(255,255,255,.55)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          gg.fillStyle = grad; gg.fillRect(0, 0, 64, 64);
+          const glowTex = new T3.CanvasTexture(glowC);
+          const pulseSets = pulsePaths.map(pp => {
+            const n = Math.max(4, Math.floor(pp.total / 380));
+            const geo = new T3.BufferGeometry();
+            geo.setAttribute("position",
+              new T3.Float32BufferAttribute(new Float32Array(n * 3), 3));
+            const mat = new T3.PointsMaterial({ size: 34, map: glowTex,
+              transparent: true, depthWrite: false,
+              blending: T3.AdditiveBlending, color: 0xffd24d,
+              sizeAttenuation: true });
+            const points = new T3.Points(geo, mat);
+            points.frustumCulled = false;
+            scene.add(points);
+            return { pp, n, geo, mat,
+                     offs: Array.from({ length: n }, (_, i) => i * pp.total / n) };
+          });
+          const niSeries = (TXD.regions[RID] || {}).ni || [];
+          let maxAbs = 0;
+          for (const v of niSeries)
+            if (v !== null && v !== undefined) maxAbs = Math.max(maxAbs, Math.abs(v));
+          let flowDir = 1, flowSpeed = 0;
+          function applyState(st) {
+            if (!st || st.ni === null || st.ni === undefined) { flowSpeed = 0; return; }
+            if (st.ni > 0) flowDir = 1; else if (st.ni < 0) flowDir = -1;
+            flowSpeed = st.ni === 0 ? 0
+              : 90 + 430 * Math.min(1, Math.abs(st.ni) / (maxAbs || 1));
+            const col = st.ni > 0 ? 0xffd24d : 0x7ae0ff;
+            for (const ps of pulseSets) ps.mat.color.setHex(col);
+          }
+          applyState(window.__htTxState);
+          window.addEventListener("ht-tx-day", e => applyState(e.detail));
+          const tmpP = new T3.Vector3();
+          function pathPoint(pp, s) {
+            s = ((s % pp.total) + pp.total) % pp.total;
+            let i = 0;
+            while (i < pp.lens.length - 1 && s > pp.lens[i]) { s -= pp.lens[i]; i++; }
+            return pp.curves[i].getPointAt(Math.min(1, s / pp.lens[i]), tmpP);
+          }
+          txAdvance = function (dtMs) {
+            const ds = flowDir * flowSpeed * dtMs / 1000;
+            for (const ps of pulseSets) {
+              const arr = ps.geo.attributes.position.array;
+              for (let i = 0; i < ps.n; i++) {
+                ps.offs[i] += ds;
+                const p = pathPoint(ps.pp, ps.offs[i]);
+                arr[i * 3] = p.x; arr[i * 3 + 1] = p.y; arr[i * 3 + 2] = p.z;
+              }
+              ps.geo.attributes.position.needsUpdate = true;
+            }
+          };
+          txAdvance(0);
+          window.__htTxScene = {
+            corridors: mine.map(c => c.name), towers: towerCount,
+            instances: instMats.length,
+            state: () => ({ dir: flowDir, speed: Math.round(flowSpeed) }),
+            pulse: () => {
+              if (!pulseSets.length) return null;
+              const a = pulseSets[0].geo.attributes.position.array;
+              return [a[0], a[1], a[2]];
+            }
+          };
+        }
+      }
+    } catch (txErr) {
+      stat.textContent = "Transmission towers unavailable: " +
+        String(txErr && txErr.message || txErr).slice(0, 140);
+    }
     // simple orbit controls (drag / wheel / touch), target at the hub
     let az = 0.7, el = 0.9, dist = 2100;
     const target = new T3.Vector3(0, 0, 0);
@@ -1044,8 +1438,12 @@ document.getElementById('hud-tg').addEventListener('click', function () {
       }).catch(() => {});
     }
     window.__htEnergyTiles = { models: () => models, errors: () => errors };
+    let lastTickMs = performance.now();
     renderer.setAnimationLoop(function tick() {
+      const nowMs = performance.now();
+      const dtMs = Math.min(120, nowMs - lastTickMs); lastTickMs = nowMs;
       try {
+        txAdvance(dtMs);
         tiles.setCamera(camera);
         renderer.getDrawingBufferSize(resV);
         tiles.setResolution(camera, resV);
@@ -1075,6 +1473,7 @@ def scene_page(rid, token):
     s = s.replace("__NAME__", name)
     s = s.replace("__PLACE__", g["place"])
     s = s.replace("__NOTE__", g["note"])
+    s = s.replace("__TXNOTE__", TX_SCENE_NOTE[rid])
     s = s.replace("__LAT__", f"{g['lat']:.4f}° N")
     s = s.replace("__LON__", f"{abs(g['lon']):.4f}° W")
     s = s.replace("__LATV__", repr(g["lat"]))

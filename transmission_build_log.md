@@ -160,3 +160,50 @@ deploy-hydrotwin-merged-aws-v2.yml, verify live, river pages untouched.
   local only, never pushed, and deleted after the successful deploy; the aggregated
   daily series (build/energy_inputs/data/transmission_daily.csv) is in the repo and
   the download method and URLs are recorded above.
+
+## 3D transmission towers + animated flow (2026-12-03, in progress)
+- [x] Baseline: live river stations/USGS-01463500.html md5
+      314bc222b9e36f8e82580a2d46e3d46c (4,113,408 bytes) — matches the
+      pre-change baseline. Live energy_extra.js pulled as local build
+      fixture (transmission block: 1,792 days, 2022-01-01..2026-11-27;
+      AZPS latest -1,930 MW import, CISO -5,231 MW import, BPAT +1,627 MW
+      export on 2026-11-27).
+- [ ] build_site.py SCENE_PAGE: procedural lattice towers along the real
+      corridors + sagging conductors + flow pulses driven by the region's
+      EIA-930 net interchange day state (POWER FLOW controls in the HUD).
+- [ ] Local build + Playwright verification of the 3 scene pages
+- [ ] Push + workflow dispatch + live verification + river md5 recheck
+- [x] build_site.py SCENE_PAGE (ht-energy-scene v2): procedural lattice
+      towers (InstancedMesh of box members: legs, rings, X braces, three
+      crossarms, ground peaks; ~86 members/tower, legs buried 25 m) placed
+      every 450 m along the first ~5.4 km of each real corridor out of
+      the hub (corridor geometry read at runtime from the shipped
+      transmission block; towers seated on the tangent-plane ground at
+      their own lat/lon). Conductors: QuadraticBezier curves with 3.2%
+      sag between all 8 crossarm/ground attach points, one LineSegments.
+      Pulses: additive glow Points travelling the top conductor; day
+      state published by the UI script from the region's own BA series
+      (window.__htTxState + ht-tx-day events): NI > 0 (export) = gold,
+      outward, NI < 0 (import) = cyan, inward; speed = 90 + 430 x
+      |NI| / max|NI| m/s (max|NI| from the shipped series). New HUD
+      POWER FLOW controls (prev/play/next/slider over all 1,792 days);
+      forecast playback stepping shifts the flow day by the same step;
+      new "Transmission lines" scene panel. Two seating bugs found and
+      fixed during local verification: corridor points first evaluated
+      on the bare ellipsoid (towers ELEV+GEOID m underground), then
+      waypoint-y interpolation sank far towers by the curvature drop of
+      the ~90 km waypoint legs.
+- [x] Local build + Playwright verification (local site, route
+      interception): all 3 scene pages — __htTxScene present (palo 12
+      towers / 1,032 instances, West of River; np15 24 towers / 2,064
+      instances, COI + Path 26; midc 12 towers / 1,032 instances, COI);
+      latest-day states match the data (AZPS -1,930 MW import dir -1
+      speed 314; CISO -5,231 import dir -1 speed 330; BPAT +1,627 export
+      dir +1 speed 143 — all speeds reproduce the 90 + 430|NI|/max|NI|
+      formula exactly); pulse heights 70-75 m (conductor band); slider
+      flip test reverses pulse direction on opposite-sign days (palo,
+      np15; BPAT has no negative day in the record, min 0); pulse
+      positions move (frame pairs 1.2 s apart differ by 4k-33k pixels);
+      hub-view screenshots show lattice towers with sagging conductors
+      standing on the loaded photorealistic terrain at Palo Verde and
+      Sacramento; zero console errors on all three pages.
