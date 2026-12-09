@@ -227,3 +227,56 @@ deploy-hydrotwin-merged-aws-v2.yml, verify live, river pages untouched.
 - [x] River integrity after deploy: live stations/USGS-01463500.html
       md5 314bc222b9e36f8e82580a2d46e3d46c, 4,113,408 bytes — byte
       identical to the pre-change baseline.
+
+## Hub page "Transmission in 3D" (2026-12-09)
+
+Follow-up at the user's request ("make some 3d animation of transmission
+lines at DT" for the hub page; the region pages already had theirs).
+
+- New section `#sec-tx3d` on the energy hub page (energy/index.html),
+  between the 3D-terrain cards and the pooled leaderboard, rendered by a
+  new `build/energy_tx3d.js` (copied by build_site.py like the other
+  energy scripts). River pages and region pages untouched.
+- One map-scale Three.js scene (vendored three, imported lazily on first
+  scroll into view; renders only while visible): the three hubs at real
+  relative geography (equirectangular km projection), graticule, gold hub
+  pins with name + selected-day price labels, and the three real
+  corridors from the same HTE_EXTRA.transmission block the panels use —
+  lattice towers (the region scenes' member table, scaled 89 m -> 17 map
+  units, 42-unit spacing; 40 towers, 3,440 instances), sagging conductors
+  hub-to-hub, and glow pulses on the top conductor.
+- Flow is data-driven per corridor from its balancing area's EIA-930 net
+  interchange for the selected day: direction = away from the source hub
+  when its BA exports, toward it when importing; speed = 16 + 74 x
+  min(1, |NI| / max|NI|) map units/s; colour gold (export) / cyan
+  (import) — the region scenes' conventions restated at map scale.
+  Controls mirror the region panels exactly: Play steps +2 days per
+  110 ms, Step +/-1, scrub slider, day starts at the last record day;
+  readout shows date, per-corridor flow (MW, exporting/importing,
+  end-to-end arrow) and hub price spread, plus hub prices on the labels.
+  Exposes window.__htTxHub {corridors, towers, instances, state, pulse}
+  for verification, mirroring __htTxScene.
+- Local verification (Playwright vs local build, verify_txhub3d.py):
+  scene present, 40 towers / 3,440 instances; last-day (2026-11-27 in the
+  local snapshot) states reproduce the data (BPAT +1,627 MW export ->
+  COI flow Mid-Columbia -> NP15; CISO -5,231 MW import -> Path 26 flow
+  toward NP15; AZPS -1,930 MW import -> West of River flow Mead ->
+  Palo Verde); COI pulse moved between samples 1.2 s apart; only
+  console error is the pre-existing favicon 404.
+- [x] Pushed build/build_site.py + build/energy_tx3d.js to
+      hydrotwin-merged (commit 5ec93cd99c, via push_txhub3d.py);
+      deploy workflow deploy-hydrotwin-merged-aws-v2.yml run
+      48343580813 in hydrotwin-site: SUCCESS (~16 min: data refresh,
+      pipeline retrain, merged build, S3 sync to hydrotwin-merged-2026,
+      CloudFront invalidation).
+- [x] LIVE verification (Playwright, live CloudFront origin, route
+      interception; verify_txhub3d.py): window.__htTxHub present on
+      https://dswtjx0b2amme.cloudfront.net/energy/ — 3 corridors,
+      40 towers, 3,440 instances, identical to the local build; last-day
+      state (2026-11-27) matches the data exactly (BPAT +1,627 MW,
+      CISO -5,231 MW, AZPS -1,930 MW with the directions above); COI
+      pulse displaced 10.0 map units between samples 1.2 s apart;
+      ZERO console errors. Live screenshot
+      (txhub3d_check_live/txhub3d_section.png) shows both northern
+      corridors and West of River standing on the graticule with hub and
+      corridor labels and gold pulses on the COI.
