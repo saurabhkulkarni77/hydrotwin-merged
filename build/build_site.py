@@ -1463,7 +1463,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
             if (!cvBest || cs.pathTotal > cvBest.pathTotal) cvBest = cs;
           if (cvBest) window.__htTxCorridorView = {
             target: cvBest.midPos.clone(),
-            dist: Math.min(1500000, Math.round(cvBest.pathTotal * 1.3)) };
+            dist: Math.min(1500000, Math.round(cvBest.pathTotal * 1.45)) };
           // flow pulses (soft glow sprites travelling the top
           // conductor), one set per corridor
           const glowC = document.createElement("canvas");
@@ -1526,7 +1526,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
             const camD = txViewTarget
               ? camera.position.distanceTo(txViewTarget) : 2400;
             const zoom = Math.min(90, Math.max(1, camD / 2400));
-            const psz = 34 * Math.min(45, zoom);
+            const psz = 34 * Math.min(90, zoom);
             for (const cs of corSets) {
               if (!cs.geo) continue;
               if (cs.mat.size !== psz) cs.mat.size = psz;
@@ -1620,7 +1620,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
       if (v === "wide") { target.set(0, 0, 0); az = 0.7; el = 0.55; dist = 5200; }
       else if (v === "corridor" && window.__htTxCorridorView) {
         const cv = window.__htTxCorridorView;
-        target.copy(cv.target); az = 0.7; el = 0.5; dist = cv.dist;
+        target.copy(cv.target); az = 0.7; el = 0.58; dist = cv.dist;
       }
       else { target.set(0, 0, 0); az = 0.7; el = 0.9; dist = 2100; }
       placeCam();
