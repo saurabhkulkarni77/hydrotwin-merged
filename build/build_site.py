@@ -1688,94 +1688,116 @@ document.getElementById('hud-tg').addEventListener('click', function () {
 
 
 TEXAS_CSS = """
-.condgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.cond{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
-.cond-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.cond-v{font-size:13px;color:var(--ink);margin-top:4px}
-canvas.spark{width:100%;display:block}
-td.best{color:#0b1220;background:var(--acc);font-weight:700}
-#tx-bt-btns .lazybtn{margin-right:6px}
+.tx-condgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tx-cond{background:#101E30;border:1px solid #22344C;border-radius:12px;padding:10px 12px}
+.tx-cond-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8FC1F2}
+.tx-cond-v{font-size:13px;color:#F5F6F2;margin-top:4px}
+canvas.tx-spark{width:100%;display:block}
+canvas.tx-chart{width:100%;display:block}
+td.best{background:#8FC1F2;color:#0B1220;font-weight:700}
+#tx-bt-btns button.on{background:#8FC1F2;color:#0B1220}
+#tx-limits{margin:0;padding-left:18px;color:#9FB3C8;font-size:12.5px;line-height:1.55}
 """
 
 
 def texas_page():
-    """Texas / ERCOT region page. Same chrome as the other region pages;
-    every number is rendered by build/texas_region.js from
-    energy/texas_data.js, which build/texas_pipeline.py computes in this
-    same build (full 14-model roster on the merged Texas frame plus the
-    XGBoost feature-importance panel)."""
-    return f"""<!DOCTYPE html>
+    """Texas / ERCOT region page. Same ht-statsview chrome as the other
+    region pages; every number is rendered by build/texas_region.js
+    from energy/texas_data.js, which build/texas_pipeline.py computes
+    in this same build (full 14-model roster on the merged Texas frame
+    plus the XGBoost feature-importance panel)."""
+    return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HydroTwin Energy — ERCOT Texas (Trinity River)</title>
-<style>{ENERGY_CSS}</style>
-<style id="ht-statsview">{statsview_css()}</style>
+<title>Energy region · HydroTwin (merged twin) — ERCOT Texas</title>
+<style>/* ht-statsview v1 (shared with the river station pages) */
+{CSS}
+{EXTRA_CSS}</style>
 <style>{TEXAS_CSS}</style></head>
-<body><div class="wrap">
-<header>
-  <div><h1>ERCOT Texas — Trinity River</h1>
-  <div class="sub">ERCOT North hub (HB_NORTH) day-ahead prices · the merged Texas frame: ERCOT prices + EIA-930 demand + Trinity River flow + Texas SCAN soil + Open-Meteo weather and snow + Epoch AI Texas data centers · the same 14-model roster as the other regions</div></div>
-  <nav>
-    <a href="../index.html">← River twin map</a>
-    <a href="index.html">Energy regions</a>
-    <a href="palo.html">Palo Verde</a>
-    <a href="np15.html">CAISO NP15</a>
-    <a href="midc.html">Mid-Columbia</a>
-    <a href="../MLOPS.md">MLOps</a>
-  </nav>
-</header>
+<body><div class="hts-wrap">
+  <header class="hts-header">
+    <div class="hts-title">
+      <h1>ERCOT Texas — Trinity River</h1>
+      <div class="hts-sub">ERCOT North hub (HB_NORTH) — day-ahead settlement point price, daily mean of hourly prices ($/MWh), from ERCOT's Historical DAM Load Zone and Hub Prices (NP4-180-ER)</div>
+      <div class="hts-sub2">Wholesale electricity price twin — the fourth energy region, trained inside this merged build on the merged Texas frame: ERCOT prices + EIA-930 demand + Trinity River flow + Texas SCAN soil + Open-Meteo weather and snow + Epoch AI Texas data centers, with the full shared roster per horizon, selected on validation, scored on a time based holdout against persistence.</div>
+      <span class="hts-span" id="tx-span"></span>
+    </div>
+    <nav class="hts-nav">
+      <a class="hts-navbtn" href="../index.html">← River map</a>
+      <a class="hts-navbtn" href="index.html">Energy regions</a>
+      <a class="hts-navbtn" href="palo.html">Palo Verde</a>
+      <a class="hts-navbtn" href="np15.html">CAISO NP15</a>
+      <a class="hts-navbtn" href="midc.html">Mid-Columbia</a>
+      <a class="hts-navbtn" href="../mlops.html">MLOps</a>
+    </nav>
+  </header>
 
-<div class="lazypanels" role="navigation" aria-label="Texas panels">
-  <a class="lazybtn" href="#sec-history">Price history</a>
-  <a class="lazybtn" href="#sec-backtest">Walk-forward test</a>
-  <a class="lazybtn" href="#sec-forecast">7-day forecast</a>
-  <a class="lazybtn" href="#sec-stats">Model statistics</a>
-  <a class="lazybtn" href="#sec-xgb">XGBoost feature importance</a>
-  <a class="lazybtn" href="#sec-cond">Conditions</a>
-  <a class="lazybtn" href="#sec-prov">Data provenance</a>
-</div>
+  <div class="hts-ctl" style="margin-top:14px">
+    <a class="hts-navbtn" href="#sec-history">Price history</a>
+    <a class="hts-navbtn" href="#sec-backtest">Walk-forward test</a>
+    <a class="hts-navbtn" href="#sec-forecast">7-day forecast</a>
+    <a class="hts-navbtn" href="#sec-stats">Model statistics</a>
+    <a class="hts-navbtn" href="#sec-xgb">XGBoost feature importance</a>
+    <a class="hts-navbtn" href="#sec-cond">Conditions</a>
+    <a class="hts-navbtn" href="#sec-prov">Data provenance</a>
+  </div>
 
-<div class="stats" id="tx-cards" style="margin-top:14px"></div>
+  <section class="hts-cards" id="tx-cards" aria-label="Region statistics"></section>
 
-<section class="panel" id="sec-history"><h2>Day-ahead price history — ERCOT HB_NORTH</h2>
-<canvas id="tx-history" data-h="260"></canvas>
-<p class="note" id="tx-history-note"></p></section>
+  <section class="hts-sec" id="sec-history">
+    <h2>Price history</h2>
+    <canvas id="tx-history" class="tx-chart" data-h="250"></canvas>
+    <p class="hts-note" id="tx-history-note"></p>
+  </section>
 
-<section class="panel" id="sec-backtest"><h2>Walk-forward test — holdout origins, issued forecasts vs actual</h2>
-<div id="tx-bt-btns" style="margin-bottom:8px"></div>
-<canvas id="tx-bt" data-h="260"></canvas>
-<p class="note" id="tx-bt-note"></p></section>
+  <section class="hts-sec" id="sec-backtest">
+    <h2>Moving forecast — holdout walk-forward</h2>
+    <div class="hts-ctl" id="tx-bt-btns"></div>
+    <canvas id="tx-bt" class="tx-chart" data-h="260"></canvas>
+    <p class="hts-note" id="tx-bt-note"></p>
+  </section>
 
-<section class="panel" id="sec-forecast"><h2>Issued forecast — next 7 days</h2>
-<canvas id="tx-forecast" data-h="240"></canvas>
-<div class="htstats"><table id="tx-fc-table"></table></div>
-<p class="note" id="tx-fc-note"></p></section>
+  <section class="hts-sec" id="sec-forecast">
+    <h2>7-day forecast</h2>
+    <canvas id="tx-forecast" class="tx-chart" data-h="240"></canvas>
+    <table class="hts-tbl" id="tx-fc-table" style="margin-top:10px"></table>
+    <p class="hts-note" id="tx-fc-note"></p>
+  </section>
 
-<section class="panel" id="sec-stats"><h2>Model statistics — holdout, per horizon</h2>
-<div class="htstats"><table id="tx-stats"></table></div>
-<p class="note">Same protocol as the other regions: the winner of each horizon is picked on a validation round (the last 20% of the training period), refit on the full training period, and scored once on the holdout. Skill is measured against persistence (tomorrow = today).</p></section>
+  <section class="hts-sec" id="sec-stats">
+    <h2>Model statistics</h2>
+    <table class="hts-tbl" id="tx-stats"></table>
+    <p class="hts-note">Same protocol as the other regions: the winner of each horizon is picked on a validation slice (the last 20 percent of the training period), refit on the full training period, and scored once on the holdout. Skill is measured against persistence (tomorrow's price = today's).</p>
+  </section>
 
-<section class="panel" id="sec-compare"><h2>Model comparison — holdout MAE by horizon (all 14 roster models)</h2>
-<div class="htstats"><table id="tx-compare"></table></div>
-<p class="note">Highlighted cell = the model that won that horizon's validation round and produced the issued forecast above.</p></section>
+  <section class="hts-sec" id="sec-compare">
+    <h2>Model compare — the full shared roster</h2>
+    <table class="hts-tbl" id="tx-compare"></table>
+    <p class="hts-note">Highlighted cell = the model that won that horizon's validation round and produced the issued forecast above. Every model's holdout MAE is shown, good and bad, exactly as on the other region pages.</p>
+  </section>
 
-<section class="panel" id="sec-xgb"><h2>XGBoost feature importance — what drives the ERCOT price in the merged Texas frame</h2>
-<canvas id="tx-xgb" data-h="480"></canvas>
-<p class="note" id="tx-xgb-note"></p>
-<div class="htstats"><table id="tx-xgb-families"></table></div>
-<p class="note">The families are the point of this panel: EIA / ERCOT market data (price history, Henry Hub gas, EIA-930 demand), Texas data-center capacity (Epoch AI), Trinity River flow (USGS), snow (Open-Meteo snowfall — Texas has no SNOTEL), soil moisture (NRCS SCAN), temperature and precipitation (Open-Meteo), and calendar effects, all read by one model against the same target.</p></section>
+  <section class="hts-sec" id="sec-xgb">
+    <h2>XGBoost feature importance — what drives the ERCOT price in the merged Texas frame</h2>
+    <canvas id="tx-xgb" class="tx-chart" data-h="480"></canvas>
+    <p class="hts-note" id="tx-xgb-note"></p>
+    <table class="hts-tbl" id="tx-xgb-families" style="margin-top:10px"></table>
+    <p class="hts-note">The families are the point of this panel: EIA / ERCOT market data (price history, Henry Hub gas, EIA-930 demand), Texas data-center capacity (Epoch AI), Trinity River flow (USGS), snow (Open-Meteo snowfall — Texas has no SNOTEL stations), soil moisture (NRCS SCAN), temperature and precipitation (Open-Meteo), and calendar effects, all read by one model against the same target. Gain measures how much each feature's splits reduce the training loss; it is a statement about the fitted trees, not a causal claim.</p>
+  </section>
 
-<section class="panel" id="sec-cond"><h2>Current conditions — the drivers at the forecast origin</h2>
-<div class="condgrid" id="tx-cond"></div>
-<div class="htstats" style="margin-top:12px"><table id="tx-feat-table"></table></div></section>
+  <section class="hts-sec" id="sec-cond">
+    <h2>Current conditions — the drivers at the forecast origin</h2>
+    <div class="tx-condgrid" id="tx-cond"></div>
+    <table class="hts-tbl" id="tx-feat-table" style="margin-top:12px"></table>
+  </section>
 
-<section class="panel" id="sec-prov"><h2>Data provenance — every feed named</h2>
-<div class="htstats"><table id="tx-prov"></table></div>
-<h3 style="margin:14px 0 6px">Limitations, stated plainly</h3>
-<ul id="tx-limits" style="margin:0;padding-left:18px;color:var(--dim);font-size:13px;line-height:1.55"></ul>
-<p class="note" id="tx-mlops"></p></section>
+  <section class="hts-sec" id="sec-prov">
+    <h2>Data provenance — every feed named</h2>
+    <table class="hts-tbl" id="tx-prov"></table>
+    <h3>Limitations, stated plainly</h3>
+    <ul id="tx-limits"></ul>
+    <p class="hts-note" id="tx-mlops"></p>
+  </section>
 
-<footer>HydroTwin Energy — Texas region added on the merged build. Prices: ERCOT. Demand: EIA-930. Data centers: Epoch AI (CC BY 4.0). River: USGS. Soil: NRCS SCAN. Weather: Open-Meteo. Gas: EIA Henry Hub.</footer>
 </div>
 <script src="texas_data.js"></script>
 <script src="texas_region.js"></script>

@@ -98,10 +98,13 @@
     ["Texas AI data centers", fmt(L.dc_mw, 0) + " MW", "Epoch-tracked operational IT power"]
   ];
   $("tx-cards").innerHTML = cards.map(function (c) {
-    return '<div class="stat"><div class="stat-k">' + c[0] + '</div>' +
-      '<div class="stat-v">' + c[1] + '</div><div class="stat-s">' +
+    return '<div class="hts-card"><div class="hts-cl">' + c[0] + '</div>' +
+      '<div class="hts-cv">' + c[1] + '</div><div class="hts-cd">' +
       esc(c[2] || "") + "</div></div>";
   }).join("");
+  $("tx-span").textContent = R.price_range[0] + " – " + R.price_range[1] +
+    " · " + fmt(R.price_rows, 0) + " daily prices · snapshot built " +
+    R.build_meta.generated_at.slice(0, 10) + " by the merged build";
 
   /* ---------------- price history ---------------- */
   var hist = R.history;
@@ -139,7 +142,7 @@
   for (var h = 1; h <= 7; h++) {
     (function (hh) {
       var b = document.createElement("button");
-      b.className = "lazybtn" + (hh === 1 ? " on" : "");
+      b.className = hh === 1 ? "on" : "";
       b.textContent = "+" + hh + "d";
       b.addEventListener("click", function () {
         curH = hh;
@@ -269,9 +272,9 @@
     ["AI data centers (Epoch)", "dc", "#ffb454", fmt(L.dc_mw, 0) + " MW"]
   ];
   $("tx-cond").innerHTML = conds.map(function (c, i) {
-    return '<div class="cond"><div class="cond-k">' + c[0] +
-      '</div><canvas class="spark" id="tx-sp-' + i + '" data-h="54"></canvas>' +
-      '<div class="cond-v">' + c[3] + "</div></div>";
+    return '<div class="tx-cond"><div class="tx-cond-k">' + c[0] +
+      '</div><canvas class="tx-spark" id="tx-sp-' + i + '" data-h="54"></canvas>' +
+      '<div class="tx-cond-v">' + c[3] + "</div></div>";
   }).join("");
   conds.forEach(function (c, i) { spark($("tx-sp-" + i), R.sparks[c[1]], c[2]); });
   var FL = R.features_last;
