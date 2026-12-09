@@ -594,9 +594,23 @@ def run(out_dir):
     Ds["texas"] = D18
     try:
         P.run_gcn(Ds)
+        # D18's origin set differs slightly from D's (the feature NaN
+        # patterns differ between the 18- and 22-feature matrices), so
+        # the GCN holdout predictions are realigned to D's own holdout
+        # origins by origin date before copying; origins the 18-feature
+        # run lacks get NaN, which the pipeline's evaluate() masks.
         for h in range(1, 8):
-            if "gcn" in D18["roster"][h]:
-                D["roster"][h]["gcn"] = D18["roster"][h]["gcn"]
+            e18 = D18["roster"][h].get("gcn")
+            if not e18 or e18.get("status") != "ok" \
+                    or e18.get("pred") is None:
+                continue
+            src = {D18["origins"].index[p]: v for p, v in
+                   zip(D18["horizons"][h]["ho_pos"], e18["pred"])}
+            e = dict(e18)
+            e["pred"] = np.array(
+                [src.get(D["origins"].index[p], np.nan)
+                 for p in D["horizons"][h]["ho_pos"]], dtype=float)
+            D["roster"][h]["gcn"] = e
         D["gcn_adjacency"] = D18.get("gcn_adjacency")
         if "gcn" in D18.get("forecasters", {}):
             same_last = (D18["origins"].index.max()
