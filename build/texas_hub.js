@@ -1,1 +1,34 @@
-Ly8gVGV4YXMgLyBFUkNPVCBodWIgY2FyZCAoYnVpbGQvdGV4YXNfaHViLmpzKS4gQXBwZW5kcyB0aGUgZm91cnRoCi8vIHJlZ2lvbidzIGNhcmQgdG8gdGhlIGVuZXJneSBodWIgZnJvbSB3aW5kb3cuSFRFX1RFWEFTIChwcm9kdWNlZCBieQovLyBidWlsZC90ZXhhc19waXBlbGluZS5weSkuIFRoZSB0aHJlZSBzaGlwcGVkIHJlZ2lvbnMnIGNhcmRzLCBwb29sZWQKLy8gdGFibGUgYW5kIHByb3NlIGFyZSByZW5kZXJlZCBieSBlbmVyZ3lfaHViLmpzIGFuZCBhcmUgbm90IHRvdWNoZWQuCihmdW5jdGlvbiAoKSB7CiAgdmFyIFIgPSB3aW5kb3cuSFRFX1RFWEFTOwogIHZhciBncmlkID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImh1Yi1jYXJkcyIpOwogIGlmICghUiB8fCAhZ3JpZCkgcmV0dXJuOwogIGZ1bmN0aW9uIGZtdCh2LCBkKSB7CiAgICBpZiAodiA9PSBudWxsIHx8ICFpc0Zpbml0ZSh2KSkgcmV0dXJuICJuL2EiOwogICAgcmV0dXJuIE51bWJlcih2KS50b0xvY2FsZVN0cmluZygiZW4tVVMiLAogICAgICB7IG1pbmltdW1GcmFjdGlvbkRpZ2l0czogZCwgbWF4aW11bUZyYWN0aW9uRGlnaXRzOiBkIH0pOwogIH0KICB2YXIgbTEgPSBSLm1ldHJpY3NbIjEiXTsKICB2YXIgYSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoImEiKTsKICBhLmNsYXNzTmFtZSA9ICJodWJjYXJkIjsKICBhLmhyZWYgPSAidGV4YXMuaHRtbCI7CiAgYS5pbm5lckhUTUwgPQogICAgJzxzcGFuIGNsYXNzPSJ0YWciIHN0eWxlPSJiYWNrZ3JvdW5kOiMzZDJmMTY7Y29sb3I6I2ZmYjQ1NCI+JyArCiAgICAiTkVXIMK3IEZPVVJUSCBSRUdJT048L3NwYW4+PGgzPiIgKyBSLm5hbWUgKyAiPC9oMz4iICsKICAgICc8ZGl2IGNsYXNzPSJodWJsaW5lIj4nICsgUi5odWIgKyAiPC9kaXY+IiArCiAgICAnPGRpdiBjbGFzcz0iaHVic3RhdHMiPicgKwogICAgIjxzcGFuPjxiPiIgKyBmbXQoUi5wcmljZV9yb3dzLCAwKSArICI8L2I+IGRhaWx5IHByaWNlczwvc3Bhbj4iICsKICAgICI8c3Bhbj5sYXRlc3QgPGI+JCIgKyBmbXQoUi5sYXRlc3QubGFzdF9wcmljZSwgMikgKyAiPC9iPjwvc3Bhbj4iICsKICAgICI8c3Bhbj4rMWQgTUFFIDxiPiQiICsgZm10KG0xLm1hZSwgMikgKyAiPC9iPjwvc3Bhbj4iICsKICAgICI8c3Bhbj5za2lsbCA8Yj4iICsgZm10KG0xLnNraWxsX3BjdCwgMSkgKyAiJTwvYj48L3NwYW4+IiArCiAgICAiPHNwYW4+ZGF0YSBjZW50ZXJzIDxiPiIgKyBmbXQoUi5sYXRlc3QuZGNfbXcsIDApICsgIiBNVzwvYj48L3NwYW4+IiArCiAgICAiPC9kaXY+IiArCiAgICAnPGRpdiBjbGFzcz0iaHVibGluZSI+RnVsbCAxNC1tb2RlbCByb3N0ZXIgb24gdGhlIG1lcmdlZCBUZXhhcyAnICsKICAgICJmcmFtZSAoRVJDT1QgcHJpY2VzICsgRUlBLTkzMCBkZW1hbmQgKyBUcmluaXR5IFJpdmVyICsgVGV4YXMgIiArCiAgICAiU0NBTiBzb2lsICsgT3Blbi1NZXRlbyB3ZWF0aGVyL3Nub3cgKyBFcG9jaCBBSSBkYXRhIGNlbnRlcnMpLCAiICsKICAgICJwbHVzIHRoZSBYR0Jvb3N0IGZlYXR1cmUtaW1wb3J0YW5jZSBwYW5lbC48L2Rpdj4iOwogIGdyaWQuYXBwZW5kQ2hpbGQoYSk7Cn0pKCk7Cg==
+// Texas / ERCOT hub card (build/texas_hub.js). Appends the fourth
+// region's card to the energy hub from window.HTE_TEXAS (produced by
+// build/texas_pipeline.py). The three shipped regions' cards, pooled
+// table and prose are rendered by energy_hub.js and are not touched.
+(function () {
+  var R = window.HTE_TEXAS;
+  var grid = document.getElementById("hub-cards");
+  if (!R || !grid) return;
+  function fmt(v, d) {
+    if (v == null || !isFinite(v)) return "n/a";
+    return Number(v).toLocaleString("en-US",
+      { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  var m1 = R.metrics["1"];
+  var a = document.createElement("a");
+  a.className = "hubcard";
+  a.href = "texas.html";
+  a.innerHTML =
+    '<span class="tag" style="background:#3d2f16;color:#ffb454">' +
+    "NEW · FOURTH REGION</span><h3>" + R.name + "</h3>" +
+    '<div class="hubline">' + R.hub + "</div>" +
+    '<div class="hubstats">' +
+    "<span><b>" + fmt(R.price_rows, 0) + "</b> daily prices</span>" +
+    "<span>latest <b>$" + fmt(R.latest.last_price, 2) + "</b></span>" +
+    "<span>+1d MAE <b>$" + fmt(m1.mae, 2) + "</b></span>" +
+    "<span>skill <b>" + fmt(m1.skill_pct, 1) + "%</b></span>" +
+    "<span>data centers <b>" + fmt(R.latest.dc_mw, 0) + " MW</b></span>" +
+    "</div>" +
+    '<div class="hubline">Full 14-model roster on the merged Texas ' +
+    "frame (ERCOT prices + EIA-930 demand + Trinity River + Texas " +
+    "SCAN soil + Open-Meteo weather/snow + Epoch AI data centers), " +
+    "plus the XGBoost feature-importance panel.</div>";
+  grid.appendChild(a);
+})();
