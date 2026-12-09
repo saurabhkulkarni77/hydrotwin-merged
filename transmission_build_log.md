@@ -280,3 +280,64 @@ lines at DT" for the hub page; the region pages already had theirs).
       (txhub3d_check_live/txhub3d_section.png) shows both northern
       corridors and West of River standing on the graticule with hub and
       corridor labels and gold pulses on the COI.
+
+## Terrain pages: corridor-scale transmission merged into the 3D scene (2026-12-09)
+
+Saurabh: "Merge transmission 3d in 3d terrain page" — the corridor-scale
+scene from the hub page now lives inside each region's 3D terrain page
+(build/build_site.py SCENE_PAGE, ht-energy-scene v3). The hub page's
+"Transmission in 3D" section is unchanged; river pages and the 2D region
+pages are unchanged.
+
+- What merged: the terrain scene's towers previously stopped ~5.4 km from
+  the hub and every corridor on a page took the region's own interchange.
+  Now each terrain page builds its FULL corridors hub-to-far-end —
+  West of River 361 km (Palo Verde page), California Oregon Intertie
+  806 km (Mid-Columbia and NP15 pages), Path 26 570 km (NP15 page) — as
+  one node chain (hub node, towers, far-end node) with catenary-sagged
+  conductors strung between consecutive crossarm tips. Tower spacing is
+  graded (450 m within 6 km of the hub, then 900 m / 1.8 km / 3.6 km) so
+  a full line stays a few hundred towers; sag is capped at 24 m so
+  far-field spans cannot bury the conductor. Towers: palo 158, np15 498
+  (both corridors), midc 282 (13,588 / 42,828 / 24,252 instanced members).
+- Per-corridor flow (the hub scene's rule, replacing the v2 single-series
+  rule): each corridor's pulses follow ITS OWN balancing authority's
+  EIA-930 net interchange for the selected day (COI <- BPAT, Path 26 <-
+  CISO, West of River <- AZPS), direction away from the source hub when
+  it exports, toward it when it imports; gold exporting, cyan importing;
+  speed 90 + 430 x |NI|/max|NI| m/s. The existing POWER FLOW Play/Step/
+  slider controls and the forecast-playback day shift drive it through
+  the same ht-tx-day day index; pulse size/speed scale up as the camera
+  pulls back so flow stays readable from far out (identical at hub
+  distance). window.__htTxScene keeps its v2 fields and gains per-corridor
+  state() flows + pulse(corridorId).
+- Corridor furniture: gold pole/ball marker + place label at each far
+  end (Mead · Hoover Dam, CAISO NP15, Mid-Columbia, SP15), corridor name
+  label at each midpoint, and a third view preset, "Corridor view",
+  framing the region's longest line (camera far plane and zoom range
+  raised accordingly). TX_SCENE_NOTE texts and the Transmission panel
+  note updated to match.
+- Verification (verify_txmerge3d.py; expected flows computed independently
+  from the served energy_extra.js): local build and LIVE both pass on all
+  three pages — scene present, tower/instance counts as above, every
+  corridor's ni/dir/speed matches the data on the published day
+  (2026-11-27: AZPS -1,930 MW into Palo Verde; BPAT +1,627 MW out of
+  Mid-Columbia and into NP15 on the Intertie; CISO -5,231 MW into NP15 on
+  Path 26), pulses move on every corridor (17-79 m per 1.2 s under
+  SwiftShader's capped frame step), moving the POWER FLOW slider
+  re-derives every corridor's flow for the new day, zero console errors.
+  Screenshots: txmerge3d_check_local/, txmerge3d_check_live/ (the NP15
+  live corridor-view screenshot timed out in the sandbox renderer; its hub
+  view and all functional checks passed). Tile models had not arrived
+  inside the sandbox check window on either build — the towers/pulses are
+  plain scene objects and render regardless, as designed; tiles
+  themselves are untouched by this change.
+- Deploy path (unusual, recorded for honesty): the v3 build_site.py first
+  reached hydrotwin-merged main inside the parallel XGBoost commit
+  ca099395ee (that push uploaded the shared local file, which already
+  carried this merge) and was deployed by its workflow run 48361171602
+  (success). The final framing tweaks (corridor distance x1.45, elevation
+  0.58, pulse-size cap) were then pushed as commit 5d3691b09e via
+  push_txmerge3d.py and deployed by run 48365315582
+  (deploy-hydrotwin-merged-aws-v2.yml, success 2026-12-09T18:02Z);
+  live verification above ran against that final build.
