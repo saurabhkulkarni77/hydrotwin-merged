@@ -126,27 +126,32 @@ HUB_GEO = {
 # towers drawn there (ht-energy-scene v2). The corridors named are the
 # TX_CORRIDORS of gen_energy_extra.py that touch each hub.
 TX_SCENE_NOTE = {
-    "palo": "Lattice transmission towers leave the hub along the real West of "
-            "River (Path 46) corridor toward the Colorado River, and pulses "
-            "travel their conductors with the day's Arizona Public Service "
-            "net interchange (EIA-930): gold flows out of the hub on "
-            "exporting days, cyan flows in on importing days, faster when "
-            "the interchange is larger. Step days with the POWER FLOW "
-            "controls below.",
-    "np15": "Lattice transmission towers leave Sacramento along the real "
-            "corridors — the California Oregon Intertie north toward Oregon "
-            "and Path 26 south — and pulses travel their conductors with the "
-            "day's California ISO net interchange (EIA-930): gold flows out "
-            "of the hub on exporting days, cyan flows in on importing days, "
-            "faster when the interchange is larger. Step days with the "
-            "POWER FLOW controls below.",
-    "midc": "Lattice transmission towers leave The Dalles along the real "
-            "California Oregon Intertie south toward California, and pulses "
-            "travel their conductors with the day's Bonneville Power net "
+    "palo": "Lattice transmission towers run from the hub along the real "
+            "West of River (Path 46) corridor all the way to Mead and "
+            "Hoover Dam on the Colorado River, and pulses travel their "
+            "conductors with the day's Arizona Public Service net "
             "interchange (EIA-930): gold flows out of the hub on exporting "
             "days, cyan flows in on importing days, faster when the "
             "interchange is larger. Step days with the POWER FLOW controls "
-            "below.",
+            "below, and use Corridor view to take in the whole line.",
+    "np15": "Lattice transmission towers run from Sacramento along the "
+            "real corridors — the California Oregon Intertie north all "
+            "the way to Mid-Columbia and Path 26 south toward SP15 — and "
+            "each corridor carries its own flow: the Intertie's pulses "
+            "follow Bonneville Power's net interchange and Path 26's "
+            "follow the California ISO's (EIA-930). Gold flows out of a "
+            "hub on exporting days, cyan flows in on importing days, "
+            "faster when the interchange is larger. Step days with the "
+            "POWER FLOW controls below, and use Corridor view to take in "
+            "the whole lines.",
+    "midc": "Lattice transmission towers run from The Dalles along the "
+            "real California Oregon Intertie all the way south to CAISO "
+            "NP15 in California, and pulses travel their conductors with "
+            "the day's Bonneville Power net interchange (EIA-930): gold "
+            "flows out of the hub on exporting days, cyan flows in on "
+            "importing days, faster when the interchange is larger. Step "
+            "days with the POWER FLOW controls below, and use Corridor "
+            "view to take in the whole line.",
 }
 
 
@@ -233,6 +238,10 @@ def region_page(rid):
   <section class="hts-sec htlp-off" id="hts-sec-compare">
     <h2>Model compare — the full shared roster</h2>
     <table class="hts-tbl" id="cmp-tbl"></table>
+    <h3>XGBoost — model zoo evaluation (not in the shipped roster)</h3>
+    <canvas id="cv-xgb" class="hts-cv" width="1320" height="220"></canvas>
+    <p class="hts-note" id="xgb-read"></p>
+    <p class="hts-note">XGBoost is not one of the shipped roster models in the table above: it was evaluated separately in the energy model zoo, under the identical protocol — the same 19 features, the same signed log price change target, the same origins and the same time based holdout — and the zoo's scores for the shipped models it re-ran reproduce the shipped metrics exactly, so this chart is like for like with the table. Gold is XGBoost, green is the model the twin selected at that horizon, red is persistence. XGBoost's configuration (two candidates, depth 2 or 3) was picked on the same validation slice as every other model, and its numbers on this page are read from the zoo's results file at build time.</p>
     <p class="hts-note">This twin runs the SAME model roster as the HydroTwin river twin, so the two are directly comparable: ridge, MLP, Random Forest and MiniRocket, plus the paper roster — LSTM, physics informed LSTM, Transformer, Temporal Fusion Transformer, PatchTST, two Gaussian process models, a graph convolutional network, ARIMA and seasonal ARIMA. Per horizon, every model is fit on the training period and compared on a validation slice (the last 20 percent of training); the winner is refit on the full training period and scored once on the holdout, and the table shows every model's holdout MAE with the selected model in bold. Two adaptations are energy specific and stated plainly: the physics informed LSTM's penalty pulls predictions toward an equilibrium price implied by the exogenous drivers (gas price, temperature, hydro flow) fit on training data only — a driver equilibrium penalty, not river physics; and the graph convolutional network's nodes are the three price regions, linked by the similarity of their training period price and feature regimes, the energy analogue of the river net's snow regime links. Models predict the signed log price change from the last observed price, so persistence is the anchor they must beat; predictions are clipped to the training period's observed price range (maximum extended 25 percent).</p>
   </section>
 
@@ -533,7 +542,7 @@ __LAZY_CSS__
  .hte-panel h3{margin:0 0 8px;font-size:13.5px;color:#fff}
  .hte-panel .note{color:#9FB3C8;font-size:11.5px;margin-top:8px}
  .hte-off{display:none !important}
- #pnl-fc,#pnl-hist{left:12px;bottom:120px;width:min(560px,94vw)}
+ #pnl-fc,#pnl-hist,#pnl-xgb{left:12px;bottom:120px;width:min(560px,94vw)}
  #pnl-cmp,#pnl-data{right:14px;top:150px;width:min(640px,94vw);max-height:64vh;overflow:auto}
  #pnl-tx{left:12px;top:150px;width:min(540px,94vw);max-height:64vh;overflow:auto}
  .hte-panel canvas{width:100%;height:auto;display:block;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:8px}
@@ -543,7 +552,7 @@ __LAZY_CSS__
  .hte-tbl tr.cur td{background:rgba(255,210,77,.16);color:#FFD24D;font-weight:600}
  #hud .lfc{margin-top:5px;color:#FFD24D;font-weight:600}
  @media (max-width:760px){
-   #pnl-fc,#pnl-hist{left:8px;right:8px;bottom:120px;width:auto}
+   #pnl-fc,#pnl-hist,#pnl-xgb{left:8px;right:8px;bottom:120px;width:auto}
    #pnl-cmp,#pnl-data{left:8px;right:8px;top:auto;bottom:120px;width:auto;max-height:52vh}
    #pnl-tx{left:8px;right:8px;top:auto;bottom:120px;width:auto;max-height:52vh}
  }
@@ -588,7 +597,7 @@ __LAZY_CSS__
   <a href="index.html">Energy regions</a>
   <a href="../index.html">River map</a>
   __SWITCH__
-  <button type="button" data-view="hub" class="on">Hub view</button><button type="button" data-view="wide">Wide view</button><button type="button" id="btn-panels" class="on">Panels</button>
+  <button type="button" data-view="hub" class="on">Hub view</button><button type="button" data-view="wide">Wide view</button><button type="button" data-view="corridor">Corridor view</button><button type="button" id="btn-panels" class="on">Panels</button>
 </div>
 <div id="fcb"></div>
 <div class="hte-panel hte-off" id="pnl-fc">
@@ -607,6 +616,12 @@ __LAZY_CSS__
   <div id="scmp-wrap"></div>
   <p class="note">Every roster model at every horizon, scored once on the time-based holdout; the model selected per horizon on validation is bold. Persistence is the anchor every model must beat. The same table is on the region page's Model compare panel.</p>
 </div>
+<div class="hte-panel hte-off" id="pnl-xgb">
+  <h3>XGBoost (model zoo) — holdout MAE by horizon — __NAME__</h3>
+  <canvas id="cv-sxgb" width="760" height="300"></canvas>
+  <p class="note" id="sxgb-note"></p>
+  <p class="note">XGBoost is not part of the shipped roster in the Model compare panel: it was evaluated separately in the energy model zoo under the identical protocol — same 19 features, same signed log price change target, same origins and time-based holdout — and the zoo's scores for the shipped models it re-ran reproduce the shipped metrics exactly, so the comparison is like for like. Gold is XGBoost, green is the model the twin selected at that horizon, red is persistence. The same chart is on the region page's Model compare panel.</p>
+</div>
 <div class="hte-panel hte-off" id="pnl-data">
   <h3>Data &amp; models — __NAME__</h3>
   <div id="sdata"></div>
@@ -618,7 +633,7 @@ __LAZY_CSS__
   <div id="stx-body"></div>
   <p class="note" id="stx-note"></p>
 </div>
-<div id="htlp-bar" class="htlp-bar3d" role="group" aria-label="Scene panels"><span class="htlp-t">PANELS</span><button type="button" class="htlp-btn" id="pb-fc" aria-pressed="false">7-day forecast</button><button type="button" class="htlp-btn" id="pb-hist" aria-pressed="false">Price history</button><button type="button" class="htlp-btn" id="pb-cmp" aria-pressed="false">Model compare</button><button type="button" class="htlp-btn" id="pb-data" aria-pressed="false">Data &amp; models</button><button type="button" class="htlp-btn" id="pb-tx" aria-pressed="false">Transmission lines</button></div>
+<div id="htlp-bar" class="htlp-bar3d" role="group" aria-label="Scene panels"><span class="htlp-t">PANELS</span><button type="button" class="htlp-btn" id="pb-fc" aria-pressed="false">7-day forecast</button><button type="button" class="htlp-btn" id="pb-hist" aria-pressed="false">Price history</button><button type="button" class="htlp-btn" id="pb-cmp" aria-pressed="false">Model compare</button><button type="button" class="htlp-btn" id="pb-xgb" aria-pressed="false">XGBoost (zoo)</button><button type="button" class="htlp-btn" id="pb-data" aria-pressed="false">Data &amp; models</button><button type="button" class="htlp-btn" id="pb-tx" aria-pressed="false">Transmission lines</button></div>
 <button id="vrbtn" type="button">ENTER VR</button>
 <div id="status">Loading 3D tiles…</div>
 <div id="attr">Basemap: Google Maps · 3D tiles access: Cesium ion · Prices: HydroTwin Energy</div>
@@ -752,7 +767,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
   }
 
   /* ---------- 7-day forecast panel ---------- */
-  var drawn = { fc: false, hist: false };
+  var drawn = { fc: false, hist: false, xgb: false };
   function drawFcChart() {
     var cv = $("cv-sfc"); if (!cv) return;
     var s = setup(cv), ctx = s[0], W = s[1], H = s[2];
@@ -852,6 +867,42 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     '<tr><td>Persistence (anchor)</td>' +
     MH.map(function (h) { return "<td>" + fmt(R.metrics[h].pers_mae) + "</td>"; }).join("") + "</tr></table>";
 
+  /* ---------- XGBoost (model zoo) panel ---------- */
+  var ZX = (X && X.zoo && X.zoo.regions) ? X.zoo.regions[R.id] : null;
+  function drawSxgb() {
+    var cv = $("cv-sxgb"); if (!cv || !ZX) return;
+    var s = setup(cv), ctx = s[0], W = s[1], H = s[2];
+    var pad = { l: 46, r: 10, t: 16, b: 24 };
+    var ymax = 0;
+    MH.forEach(function (h) {
+      ymax = Math.max(ymax, ZX.xgboost[h].mae, R.metrics[h].mae, R.metrics[h].pers_mae);
+    });
+    ymax *= 1.15;
+    axes(ctx, W, H, pad, 0, ymax);
+    var bw = (W - pad.l - pad.r) / 7;
+    MH.forEach(function (h, i) {
+      var x = pad.l + bw * i + bw * 0.14, w2 = bw * 0.2, Y1 = H - pad.b, Y0 = pad.t;
+      var bar = function (off, v, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x + off, Y1 - (Y1 - Y0) * v / ymax, w2, (Y1 - Y0) * v / ymax);
+      };
+      bar(0, ZX.xgboost[h].mae, GOLD);
+      bar(w2 + 2, R.metrics[h].mae, GREEN);
+      bar(2 * w2 + 4, R.metrics[h].pers_mae, "#FF7A6B");
+      ctx.fillStyle = GREY; ctx.fillText("+" + h + "d", x + 2, H - 8);
+    });
+    ctx.fillStyle = GOLD; ctx.fillText("■ XGBoost (zoo)", pad.l + 4, pad.t + 4);
+    ctx.fillStyle = GREEN; ctx.fillText("■ selected model", pad.l + 128, pad.t + 4);
+    ctx.fillStyle = "#FF7A6B"; ctx.fillText("■ persistence", pad.l + 252, pad.t + 4);
+    drawn.xgb = true;
+  }
+  if (ZX) {
+    $("sxgb-note").textContent = "XGBoost holdout MAE by horizon: " +
+      MH.map(function (h) { return "+" + h + "d $" + fmt(ZX.xgboost[h].mae); }).join(" · ") +
+      " · mean $" + fmt(ZX.mean_mae) + ". Scored on the same time-based holdout as the " +
+      "roster (from " + ZX.holdout_start + "; " + ZX.xgboost[1].n + " priced origins at +1d).";
+  }
+
   /* ---------- data & models panel ---------- */
   $("sdata").innerHTML =
     '<div><b>Snapshot</b> ' + D.meta.snapshot_date + ' · data window ' + D.meta.data_window + '</div>' +
@@ -875,6 +926,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     ["pb-fc", "pnl-fc", function () { drawFcChart(); }],
     ["pb-hist", "pnl-hist", function () { drawHistChart(); }],
     ["pb-cmp", "pnl-cmp", null],
+    ["pb-xgb", "pnl-xgb", function () { if (!drawn.xgb) drawSxgb(); }],
     ["pb-data", "pnl-data", null],
     ["pb-tx", "pnl-tx", null]
   ];
@@ -985,13 +1037,16 @@ document.getElementById('hud-tg').addEventListener('click', function () {
           (c.latest_flow_date ? " · " + c.latest_flow_date : "") + '</div>';
       }).join("");
     $("stx-note").textContent = "The towers in this scene follow the real corridor " +
-      "geography out of the hub: procedural lattice towers at scene scale along " +
-      "about the first 5 km of line, with sagging conductors between the crossarm " +
-      "tips. Gold pulses mean this region's balancing authority is a net exporter " +
-      "that day and flow out of the hub; cyan pulses mean a net importer and flow " +
-      "in. Pulse speed scales with the size of the day's net interchange (EIA-930, " +
-      "the series on the region page's Transmission panel). Step days with the " +
-      "POWER FLOW controls at the top of the scene, or with the forecast playback.";
+      "geography along the full line out of the hub: procedural lattice towers " +
+      "(spacing widens with distance from the hub, so the whole line stays light " +
+      "to render) with sagging conductors between the crossarm tips, all the way " +
+      "to the far end of each corridor. Each corridor's pulses follow that " +
+      "corridor's own balancing authority net interchange for the selected day " +
+      "(EIA-930, the series on the region page's Transmission panel): gold is " +
+      "exporting, cyan is importing, and pulse speed scales with the size of the " +
+      "interchange. Step days with the POWER FLOW controls at the top of the " +
+      "scene, or with the forecast playback, and use Corridor view to take in " +
+      "the whole line at once.";
     var lastV = -1;
     for (var vi = TXREG.ni.length - 1; vi >= 0; vi--)
       if (TXREG.ni[vi] !== null && TXREG.ni[vi] !== undefined) { lastV = vi; break; }
@@ -1023,7 +1078,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const scene = new T3.Scene();
     scene.background = new T3.Color(0x0e1a24);
-    const camera = new T3.PerspectiveCamera(55, 1, 1, 30000);
+    const camera = new T3.PerspectiveCamera(55, 1, 1, 4000000);
     // local East/Up/South frame at the hub, same construction as the river
     // 3D pages (ht-tiles3d v1): tiles are placed by an ECEF->local matrix,
     // with the up translation lowered by the site elevation + geoid height
@@ -1116,18 +1171,23 @@ document.getElementById('hud-tg').addEventListener('click', function () {
       const p = window.__htEnergyLabelPending;
       drawHubLabel(p[0], p[1]);
     }
-    // ---- transmission towers + animated flow (ht-energy-scene v2) ----
-    // Lattice towers leave the hub along the real corridor geography in
+    // ---- transmission towers + animated flow (ht-energy-scene v3) ----
+    // The corridor-scale transmission scene, merged into this terrain
+    // page: lattice towers run along the FULL real corridor geography in
     // window.HTE_EXTRA.transmission (the same block the region page's
-    // Transmission panel uses). Conductors are catenary-sagged curves
-    // between tower crossarm tips; pulses travel the top conductor with
-    // direction and speed from the selected day's EIA-930 net
-    // interchange for this region's balancing authority, published by
-    // the UI script as window.__htTxState ("ht-tx-day" events update it
-    // live). All geometry is procedural — no external assets — and the
-    // towers are plain scene objects, so they render whether or not the
+    // Transmission panel uses), from this hub all the way to each line's
+    // far end — not just the first few kilometres. Tower spacing widens
+    // with distance from the hub so the full line stays light to render.
+    // Conductors are catenary-sagged curves between tower crossarm tips;
+    // pulses travel the top conductor with direction and speed from the
+    // selected day's EIA-930 net interchange for THAT corridor's own
+    // balancing authority (the UI script publishes the day as
+    // window.__htTxState; "ht-tx-day" events update it live). All
+    // geometry is procedural — no external assets — and the towers are
+    // plain scene objects, so they render whether or not the
     // photorealistic tiles arrive.
     let txAdvance = function () {};
+    let txViewTarget = null;
     try {
       const TXD = (window.HTE_EXTRA || {}).transmission;
       if (TXD && TXD.corridors && TXD.regions) {
@@ -1159,8 +1219,10 @@ document.getElementById('hud-tg').addEventListener('click', function () {
           const dB = Math.hypot(path[path.length - 1][0] - LAT,
                                 path[path.length - 1][1] - LON);
           if (Math.min(dA, dB) > 0.05) continue;
-          if (dB < dA) path.reverse();
-          mine.push({ id: c.id, name: c.name,
+          const rev = dB < dA;
+          if (rev) path.reverse();
+          mine.push({ id: c.id, name: c.name, flowBa: c.flow_ba,
+                      reversed: rev,
                       pts: path.map(q => toLocal(q[0], q[1])) });
         }
         if (mine.length) {
@@ -1222,9 +1284,24 @@ document.getElementById('hud-tg').addEventListener('click', function () {
             return new T3.Matrix4().compose(
               a.add(b).multiplyScalar(0.5), q, new T3.Vector3(m[6], len, m[6]));
           });
-          // place towers along each corridor; conductors between them
-          const SPACING = 450, EXTENT = 5400, FIRST = 130;
-          const instMats = [], linePos = [], pulsePaths = [];
+          // place towers along each FULL corridor — a node at the hub,
+          // towers along the line, and a node at the far end — with
+          // conductors strung between consecutive nodes. Spacing widens
+          // with distance from the hub (450 m near the hub, as this
+          // scene has always had, out to 3.6 km in the far field) so an
+          // 800 km line stays a few hundred towers.
+          const FIRST = 130;
+          const spacingAt = s => s < 6000 ? 450 : s < 30000 ? 900 :
+            s < 120000 ? 1800 : 3600;
+          const BA2RID = {};
+          for (const r2 in (TXD.ba || {})) BA2RID[TXD.ba[r2]] = r2;
+          const END_NAMES = {
+            coi: ["Mid-Columbia", "CAISO NP15"],
+            path26: ["CAISO NP15", "SP15 (Southern California)"],
+            wor: ["Mead · Hoover Dam", "Palo Verde"]
+          };
+          const gi = ATTACH.findIndex(a => a[0] === 22 && a[1] === 79);
+          const instMats = [], linePos = [], corSets = [];
           let towerCount = 0;
           for (const cor of mine) {
             const pts = cor.pts, cum = [0];
@@ -1237,33 +1314,44 @@ document.getElementById('hud-tg').addEventListener('click', function () {
               const f = (s - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]);
               return pts[i - 1].clone().lerp(pts[i], f);
             }
-            const towers = [];
-            for (let s = FIRST; s <= Math.min(EXTENT, total); s += SPACING) {
-              const pos = pointAt(s), ahead = pointAt(Math.min(total, s + 40));
+            const thetaAt = s => {
+              const a = pointAt(Math.max(0, s - 40)),
+                    b = pointAt(Math.min(total, s + 40));
+              return Math.atan2(b.x - a.x, b.z - a.z);
+            };
+            // nodes: the hub itself, the towers, and the far end
+            const nodes = [{ pos: pts[0].clone(), theta: thetaAt(0) }];
+            for (let s = FIRST; s <= total - 200; s += spacingAt(s)) {
+              const pos = pointAt(s);
               // seat the tower on the tangent-plane ground at its own
               // lat/lon: interpolating y between distant waypoints would
               // sink far towers by the Earth-curvature drop of the
               // waypoint leg (hundreds of metres over ~90 km).
               pos.y = toLocal(LAT + (-pos.z) / 111132.92,
                               LON + pos.x / (111319.49 * Math.cos(p0))).y;
-              const theta = Math.atan2(ahead.x - pos.x, ahead.z - pos.z);
-              towers.push({ pos, theta });
-              const tr = new T3.Matrix4().makeTranslation(pos.x, pos.y, pos.z)
-                .multiply(new T3.Matrix4().makeRotationY(theta));
+              nodes.push({ pos, theta: thetaAt(s) });
+            }
+            nodes.push({ pos: pts[pts.length - 1].clone(), theta: thetaAt(total) });
+            towerCount += nodes.length - 2;
+            for (let k = 1; k + 1 < nodes.length; k++) {
+              const nd = nodes[k];
+              const tr = new T3.Matrix4().makeTranslation(nd.pos.x, nd.pos.y, nd.pos.z)
+                .multiply(new T3.Matrix4().makeRotationY(nd.theta));
               for (const mm of MEMBER_MATS) instMats.push(tr.clone().multiply(mm));
             }
-            towerCount += towers.length;
-            const world = towers.map(tw => {
-              const rot = new T3.Matrix4().makeRotationY(tw.theta);
+            const world = nodes.map(nd => {
+              const rot = new T3.Matrix4().makeRotationY(nd.theta);
               return ATTACH.map(a => new T3.Vector3(a[0], a[1], a[2])
-                .applyMatrix4(rot).add(tw.pos));
+                .applyMatrix4(rot).add(nd.pos));
             });
             const sagMid = (A, Bv) => {
               const mid = A.clone().add(Bv).multiplyScalar(0.5);
-              mid.y -= A.distanceTo(Bv) * 0.032;
+              // sag capped: at far-field spacing the raw 3.2% sag would
+              // exceed the tower height and bury the conductor
+              mid.y -= Math.min(A.distanceTo(Bv) * 0.032, 24);
               return mid;
             };
-            for (let k = 0; k + 1 < towers.length; k++)
+            for (let k = 0; k + 1 < nodes.length; k++)
               for (let a = 0; a < ATTACH.length; a++) {
                 const curve = new T3.QuadraticBezierCurve3(
                   world[k][a], sagMid(world[k][a], world[k + 1][a]), world[k + 1][a]);
@@ -1272,13 +1360,33 @@ document.getElementById('hud-tg').addEventListener('click', function () {
                   linePos.push(sp[j].x, sp[j].y, sp[j].z,
                                sp[j + 1].x, sp[j + 1].y, sp[j + 1].z);
               }
-            const gi = ATTACH.findIndex(a => a[0] === 22 && a[1] === 79);
             const curves = [];
-            for (let k = 0; k + 1 < towers.length; k++)
+            for (let k = 0; k + 1 < nodes.length; k++)
               curves.push(new T3.QuadraticBezierCurve3(
                 world[k][gi], sagMid(world[k][gi], world[k + 1][gi]), world[k + 1][gi]));
             const lens = curves.map(c => c.getLength());
-            pulsePaths.push({ curves, lens, total: lens.reduce((x, y) => x + y, 0) });
+            // this corridor's own driving series: its balancing
+            // authority's net interchange (the hub scene's rule)
+            const srcRid = BA2RID[cor.flowBa];
+            const niSeries = (TXD.regions[srcRid] || {}).ni || [];
+            let maxAbs = 0;
+            for (const v of niSeries)
+              if (v !== null && v !== undefined) maxAbs = Math.max(maxAbs, Math.abs(v));
+            corSets.push({
+              id: cor.id, name: cor.name, reversed: cor.reversed,
+              curves, lens, total: lens.reduce((x, y) => x + y, 0),
+              pathTotal: total,
+              endPos: nodes[nodes.length - 1].pos.clone(),
+              midPos: pointAt(total / 2),
+              srcRid, niSeries, maxAbs,
+              // flow direction along the path (away from this hub) when
+              // the source authority exports: +1 when the source hub is
+              // THIS hub; when the source is the far end, exporting
+              // there sends flow toward this hub, against the path.
+              flowSign: srcRid === RID ? 1 : -1,
+              dir: 0, speed: 0, ni: null,
+              geo: null, mat: null, n: 0, offs: []
+            });
           }
           const towerMesh = new T3.InstancedMesh(
             new T3.BoxGeometry(1, 1, 1),
@@ -1290,10 +1398,74 @@ document.getElementById('hud-tg').addEventListener('click', function () {
           const lg = new T3.BufferGeometry();
           lg.setAttribute("position", new T3.Float32BufferAttribute(linePos, 3));
           const conductors = new T3.LineSegments(
-            lg, new T3.LineBasicMaterial({ color: 0x252c31 }));
+            lg, new T3.LineBasicMaterial({ color: 0x46536a }));
           conductors.frustumCulled = false;
           scene.add(conductors);
-          // flow pulses (soft glow sprites travelling the top conductor)
+          // far-end markers + corridor name labels (corridor scale, so
+          // they read from Corridor view and stay out of the way at the
+          // hub): a gold pole and ball at each line's far end with the
+          // end place's name, and the corridor's name at its midpoint
+          function makeLabel(w, h) {
+            const cv = document.createElement("canvas");
+            cv.width = w; cv.height = h;
+            const tex = new T3.CanvasTexture(cv);
+            const sp = new T3.Sprite(new T3.SpriteMaterial(
+              { map: tex, transparent: true, depthWrite: false }));
+            sp.userData = { cv, tex };
+            return sp;
+          }
+          function fitFont(g, txt, weight, size, maxW) {
+            let s = size;
+            g.font = weight + " " + s + "px Arial";
+            while (s > 20 && g.measureText(txt).width > maxW) {
+              s -= 4; g.font = weight + " " + s + "px Arial";
+            }
+          }
+          for (const cs of corSets) {
+            const ep = cs.endPos;
+            const epole = new T3.Mesh(
+              new T3.CylinderGeometry(14, 14, 850, 8), gold);
+            epole.position.set(ep.x, ep.y + 425, ep.z); scene.add(epole);
+            const eball = new T3.Mesh(new T3.SphereGeometry(70, 16, 12), gold);
+            eball.position.set(ep.x, ep.y + 880, ep.z); scene.add(eball);
+            const names = END_NAMES[cs.id] || [cs.name, ""];
+            const endName = cs.reversed ? names[0] : names[1];
+            const esp = makeLabel(1024, 256);
+            const eg = esp.userData.cv.getContext("2d");
+            eg.textAlign = "center";
+            fitFont(eg, endName, "700", 84, 960);
+            eg.fillStyle = "#FFFFFF";
+            eg.fillText(endName, 512, 104);
+            fitFont(eg, cs.name, "600", 52, 960);
+            eg.fillStyle = "#FFD24D";
+            eg.fillText(cs.name, 512, 190);
+            esp.userData.tex.needsUpdate = true;
+            esp.scale.set(12800, 3200, 1);
+            esp.position.set(ep.x, ep.y + 2500, ep.z);
+            scene.add(esp);
+            const mp = cs.midPos;
+            const msp = makeLabel(1024, 128);
+            const mg = msp.userData.cv.getContext("2d");
+            mg.textAlign = "center";
+            fitFont(mg, cs.name, "600", 64, 960);
+            mg.fillStyle = "#8FC1F2";
+            mg.fillText(cs.name, 512, 86);
+            msp.userData.tex.needsUpdate = true;
+            msp.scale.set(15000, 1875, 1);
+            msp.position.set(mp.x, mp.y + 1700, mp.z);
+            scene.add(msp);
+          }
+          // Corridor view framing (used by the view presets below):
+          // centre the region's longest corridor and pull back far
+          // enough to take the whole line in
+          let cvBest = null;
+          for (const cs of corSets)
+            if (!cvBest || cs.pathTotal > cvBest.pathTotal) cvBest = cs;
+          if (cvBest) window.__htTxCorridorView = {
+            target: cvBest.midPos.clone(),
+            dist: Math.min(1500000, Math.round(cvBest.pathTotal * 1.3)) };
+          // flow pulses (soft glow sprites travelling the top
+          // conductor), one set per corridor
           const glowC = document.createElement("canvas");
           glowC.width = glowC.height = 64;
           const gg = glowC.getContext("2d");
@@ -1303,8 +1475,8 @@ document.getElementById('hud-tg').addEventListener('click', function () {
           grad.addColorStop(1, "rgba(255,255,255,0)");
           gg.fillStyle = grad; gg.fillRect(0, 0, 64, 64);
           const glowTex = new T3.CanvasTexture(glowC);
-          const pulseSets = pulsePaths.map(pp => {
-            const n = Math.max(4, Math.floor(pp.total / 380));
+          for (const cs of corSets) {
+            const n = Math.max(6, Math.min(340, Math.round(cs.total / 2500)));
             const geo = new T3.BufferGeometry();
             geo.setAttribute("position",
               new T3.Float32BufferAttribute(new Float32Array(n * 3), 3));
@@ -1315,51 +1487,79 @@ document.getElementById('hud-tg').addEventListener('click', function () {
             const points = new T3.Points(geo, mat);
             points.frustumCulled = false;
             scene.add(points);
-            return { pp, n, geo, mat,
-                     offs: Array.from({ length: n }, (_, i) => i * pp.total / n) };
-          });
-          const niSeries = (TXD.regions[RID] || {}).ni || [];
-          let maxAbs = 0;
-          for (const v of niSeries)
-            if (v !== null && v !== undefined) maxAbs = Math.max(maxAbs, Math.abs(v));
-          let flowDir = 1, flowSpeed = 0;
-          function applyState(st) {
-            if (!st || st.ni === null || st.ni === undefined) { flowSpeed = 0; return; }
-            if (st.ni > 0) flowDir = 1; else if (st.ni < 0) flowDir = -1;
-            flowSpeed = st.ni === 0 ? 0
-              : 90 + 430 * Math.min(1, Math.abs(st.ni) / (maxAbs || 1));
-            const col = st.ni > 0 ? 0xffd24d : 0x7ae0ff;
-            for (const ps of pulseSets) ps.mat.color.setHex(col);
+            cs.geo = geo; cs.mat = mat; cs.n = n;
+            cs.offs = Array.from({ length: n }, (_, i) => i * cs.total / n);
           }
-          applyState(window.__htTxState);
-          window.addEventListener("ht-tx-day", e => applyState(e.detail));
+          // per-corridor day state: each corridor follows its own
+          // authority's interchange on the published day
+          let curTxIdx = -1;
+          function applyTxDay(idx) {
+            curTxIdx = idx;
+            for (const cs of corSets) {
+              const ni = (idx >= 0 && idx < cs.niSeries.length)
+                ? cs.niSeries[idx] : null;
+              cs.ni = (ni === undefined) ? null : ni;
+              if (cs.ni === null) { cs.speed = 0; continue; }
+              cs.dir = (cs.ni > 0 ? 1 : cs.ni < 0 ? -1 : 0) * cs.flowSign;
+              cs.speed = cs.ni === 0 ? 0
+                : 90 + 430 * Math.min(1, Math.abs(cs.ni) / (cs.maxAbs || 1));
+              cs.mat.color.setHex(cs.ni > 0 ? 0xffd24d : 0x7ae0ff);
+            }
+          }
+          applyTxDay(window.__htTxState && typeof window.__htTxState.idx === "number"
+            ? window.__htTxState.idx : TXD.dates.length - 1);
+          window.addEventListener("ht-tx-day", e => {
+            if (e.detail && typeof e.detail.idx === "number")
+              applyTxDay(e.detail.idx);
+          });
           const tmpP = new T3.Vector3();
-          function pathPoint(pp, s) {
-            s = ((s % pp.total) + pp.total) % pp.total;
+          function pathPoint(cs, s) {
+            s = ((s % cs.total) + cs.total) % cs.total;
             let i = 0;
-            while (i < pp.lens.length - 1 && s > pp.lens[i]) { s -= pp.lens[i]; i++; }
-            return pp.curves[i].getPointAt(Math.min(1, s / pp.lens[i]), tmpP);
+            while (i < cs.lens.length - 1 && s > cs.lens[i]) { s -= cs.lens[i]; i++; }
+            return cs.curves[i].getPointAt(Math.min(1, s / cs.lens[i]), tmpP);
           }
           txAdvance = function (dtMs) {
-            const ds = flowDir * flowSpeed * dtMs / 1000;
-            for (const ps of pulseSets) {
-              const arr = ps.geo.attributes.position.array;
-              for (let i = 0; i < ps.n; i++) {
-                ps.offs[i] += ds;
-                const p = pathPoint(ps.pp, ps.offs[i]);
+            // pulse size and speed scale up as the camera pulls back,
+            // so the flow stays readable from Corridor view; at hub
+            // distance both are the scene's long-standing values
+            const camD = txViewTarget
+              ? camera.position.distanceTo(txViewTarget) : 2400;
+            const zoom = Math.min(90, Math.max(1, camD / 2400));
+            const psz = 34 * Math.min(45, zoom);
+            for (const cs of corSets) {
+              if (!cs.geo) continue;
+              if (cs.mat.size !== psz) cs.mat.size = psz;
+              const ds = cs.dir * cs.speed * zoom * dtMs / 1000;
+              const arr = cs.geo.attributes.position.array;
+              for (let i = 0; i < cs.n; i++) {
+                cs.offs[i] += ds;
+                const p = pathPoint(cs, cs.offs[i]);
                 arr[i * 3] = p.x; arr[i * 3 + 1] = p.y; arr[i * 3 + 2] = p.z;
               }
-              ps.geo.attributes.position.needsUpdate = true;
+              cs.geo.attributes.position.needsUpdate = true;
             }
           };
           txAdvance(0);
           window.__htTxScene = {
             corridors: mine.map(c => c.name), towers: towerCount,
             instances: instMats.length,
-            state: () => ({ dir: flowDir, speed: Math.round(flowSpeed) }),
-            pulse: () => {
-              if (!pulseSets.length) return null;
-              const a = pulseSets[0].geo.attributes.position.array;
+            state: () => {
+              const flows = {};
+              for (const cs of corSets)
+                flows[cs.id] = { ni: cs.ni, dir: cs.dir,
+                                 speed: Math.round(cs.speed) };
+              const prim = corSets.find(c => c.srcRid === RID) || corSets[0];
+              return { day: curTxIdx,
+                       date: curTxIdx >= 0 ? TXD.dates[curTxIdx] : null,
+                       dir: prim ? prim.dir : 0,
+                       speed: prim ? Math.round(prim.speed) : 0,
+                       flows };
+            },
+            pulse: id => {
+              const cs = (id && corSets.find(c => c.id === id)) || corSets[0];
+              if (!cs || !cs.geo) return null;
+              const a = cs.geo.attributes.position.array;
               return [a[0], a[1], a[2]];
             }
           };
@@ -1372,6 +1572,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     // simple orbit controls (drag / wheel / touch), target at the hub
     let az = 0.7, el = 0.9, dist = 2100;
     const target = new T3.Vector3(0, 0, 0);
+    txViewTarget = target;
     function placeCam() {
       camera.position.set(
         target.x + dist * Math.cos(el) * Math.sin(az),
@@ -1390,7 +1591,7 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     canvas.addEventListener("pointerup", () => { drag = null; });
     canvas.addEventListener("wheel", e => {
       e.preventDefault();
-      dist = Math.min(7000, Math.max(120, dist * (e.deltaY > 0 ? 1.12 : 0.89)));
+      dist = Math.min(1600000, Math.max(120, dist * (e.deltaY > 0 ? 1.12 : 0.89)));
       placeCam(); }, { passive: false });
     let models = 0, errors = 0;
     setTimeout(() => {
@@ -1416,8 +1617,12 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     // #links (the energy equivalents of the river pages' Drone /
     // Riverbank view buttons).
     window.__htEnergyView = { set: function (v) {
-      if (v === "wide") { az = 0.7; el = 0.55; dist = 5200; }
-      else { az = 0.7; el = 0.9; dist = 2100; }
+      if (v === "wide") { target.set(0, 0, 0); az = 0.7; el = 0.55; dist = 5200; }
+      else if (v === "corridor" && window.__htTxCorridorView) {
+        const cv = window.__htTxCorridorView;
+        target.copy(cv.target); az = 0.7; el = 0.5; dist = cv.dist;
+      }
+      else { target.set(0, 0, 0); az = 0.7; el = 0.9; dist = 2100; }
       placeCam();
     } };
     // Enter VR: the button appears only when an immersive-vr session is

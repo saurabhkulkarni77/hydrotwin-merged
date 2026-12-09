@@ -221,6 +221,41 @@
     ctx.fillStyle = RED; ctx.fillText("■ persistence", pad.l + 70, pad.t + 4);
   }
 
+  /* ---------- XGBoost — model zoo evaluation (not in the shipped roster).
+     Values come from window.HTE_EXTRA.zoo (the model zoo results file, read
+     at build time by gen_energy_extra.py): the zoo ran the identical
+     protocol as the shipped roster — same 19 features, same target, same
+     origins and holdout — so these MAEs are like for like with the compare
+     table above. Gold = XGBoost, green = the twin's selected model at that
+     horizon, red = persistence (the drawLead chart's construction). */
+  const ZOO = (X && X.zoo && X.zoo.regions) ? X.zoo.regions[rid] : null;
+  function drawXgb() {
+    const cv = $("cv-xgb"); if (!cv || !ZOO) return;
+    const [ctx, W, H] = setup(cv, 220);
+    const pad = { l: 46, r: 10, t: 10, b: 24 };
+    const ymax = Math.max(...MH.map(h => Math.max(ZOO.xgboost[h].mae, R.metrics[h].mae, R.metrics[h].pers_mae))) * 1.15;
+    axes(ctx, W, H, pad, 0, ymax, "MAE $");
+    const bw = (W - pad.l - pad.r) / 7;
+    MH.forEach((h, i) => {
+      const x = pad.l + bw * i + bw * 0.14, w2 = bw * 0.2, Y1 = H - pad.b, Y0 = pad.t;
+      const bar = (off, v, color) => { ctx.fillStyle = color; ctx.fillRect(x + off, Y1 - (Y1 - Y0) * v / ymax, w2, (Y1 - Y0) * v / ymax); };
+      bar(0, ZOO.xgboost[h].mae, GOLD);
+      bar(w2 + 2, R.metrics[h].mae, GREEN);
+      bar(2 * w2 + 4, R.metrics[h].pers_mae, RED);
+      ctx.fillStyle = GREY; ctx.fillText("+" + h + "d", x + 2, H - 8);
+    });
+    ctx.fillStyle = GOLD; ctx.fillText("■ XGBoost (zoo)", pad.l + 4, pad.t + 4);
+    ctx.fillStyle = GREEN; ctx.fillText("■ selected model", pad.l + 128, pad.t + 4);
+    ctx.fillStyle = RED; ctx.fillText("■ persistence", pad.l + 252, pad.t + 4);
+  }
+  if (ZOO && $("xgb-read")) {
+    $("xgb-read").innerHTML =
+      "XGBoost holdout MAE by horizon: " + MH.map(h => `+${h}d <b>${money(ZOO.xgboost[h].mae)}</b>`).join(" · ") +
+      ` · mean <b>${money(ZOO.mean_mae)}</b>. Skill vs persistence: ` +
+      MH.map(h => `+${h}d ${fmt(ZOO.xgboost[h].skill_pct, 1)}%`).join(" · ") +
+      `. Scored on the same time based holdout as the roster above (from ${ZOO.holdout_start}; ${ZOO.xgboost[1].n} priced origins at +1d, ${ZOO.holdout_origins} holdout origins in all).`;
+  }
+
   /* ---------- feature importance ---------- */
   function drawFeatimp() {
     const h = $("fi-h").value, coefs = E.featimp_ridge[h], feats = E.features;
@@ -817,7 +852,7 @@
     drawTxMap(); drawTxChart(); txReadout();
   }
 
-  function drawAll() { drawHistory(); drawMoving(); drawOutlook(); drawLead(); drawFeatimp(); drawCorr(); drawOutlooks(); drawYearly(); drawRegimes(); drawMlops(); drawTransmission(); surfCtl.render(); c3.render(); }
+  function drawAll() { drawHistory(); drawMoving(); drawOutlook(); drawLead(); drawXgb(); drawFeatimp(); drawCorr(); drawOutlooks(); drawYearly(); drawRegimes(); drawMlops(); drawTransmission(); surfCtl.render(); c3.render(); }
   window.addEventListener("resize", drawAll);
   drawAll();
 })();

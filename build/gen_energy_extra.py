@@ -852,6 +852,55 @@ def region_extras(rid, cfg, F, D):
 
 
 # --------------------------------------------------------------------------
+# Model zoo: the XGBoost evaluation from the energy model zoo
+# (~/workspace/energy_model_zoo/results.json; a copy is bundled in
+# build/energy_inputs/model_zoo_results.json so CI builds read the same
+# file). The zoo ran the pipeline's OWN protocol — same 19 features, same
+# signed-log-delta target, same origins and time-based holdout — and its
+# ridge scores reproduce the shipped snapshot exactly (the zoo file's own
+# sanity field, carried into the block below), so its XGBoost holdout MAEs
+# are like for like with the shipped roster's. XGBoost is NOT one of the
+# 14 shipped roster models; this block exists so the pages can chart it,
+# labelled as a zoo evaluation, next to the shipped models. Every value is
+# read from the zoo results file at build time — nothing is transcribed.
+# --------------------------------------------------------------------------
+
+def zoo_block():
+    src = None
+    for cand in (Path.home() / "workspace" / "energy_model_zoo" / "results.json",
+                 MERGED_ROOT / "build" / "energy_inputs" / "model_zoo_results.json"):
+        if cand.is_file():
+            src = cand
+            break
+    if src is None:
+        print("  zoo: model zoo results file not found; XGBoost chart data skipped")
+        return None
+    z = json.loads(src.read_text())
+    regions = {}
+    for rid, reg in z["regions"].items():
+        xgb = {}
+        for h in range(1, 8):
+            m = reg["horizons"][str(h)]["xgboost"]
+            xgb[str(h)] = dict(mae=m["mae"], rmse=m["rmse"],
+                               skill_pct=m["skill_pct"], n=m["n"])
+        regions[rid] = dict(
+            holdout_start=reg["holdout_start"], n_origins=reg["n_origins"],
+            train_origins=reg["train_origins"],
+            holdout_origins=reg["holdout_origins"], xgboost=xgb,
+            mean_mae=round(sum(v["mae"] for v in xgb.values()) / 7, 4))
+    pooled = z.get("pooled", {}).get("ALL_REGIONS", {}).get(
+        "mean_of_region_mean_maes", {})
+    print(f"  zoo: XGBoost holdout MAE read from {src.name} "
+          f"(pooled mean MAE {pooled.get('xgboost')})")
+    return dict(
+        experiment=z["meta"]["experiment"], protocol=z["meta"]["protocol"],
+        sanity_max_abs_mae_diff_vs_shipped=z["meta"][
+            "sanity_max_abs_mae_diff_vs_shipped"],
+        xgboost_version=z["meta"]["versions"]["xgboost"],
+        regions=regions, pooled_mean_mae=pooled)
+
+
+# --------------------------------------------------------------------------
 # Transmission: EIA-930 balancing authority net interchange (bundled daily
 # series, build/energy_inputs/data/transmission_daily.csv, reconciled into
 # the energy workspace), hub price spreads computed from the twin's own
@@ -1131,6 +1180,9 @@ def main():
               f"monthly: {mo['n_periods']} months, holdout from {mo['holdout_start']}; "
               f"regimes: k={ex['regimes']['k']} sil={ex['regimes']['silhouette']}")
 
+    print("=== model zoo (XGBoost) ===", flush=True)
+    extra["zoo"] = zoo_block()
+
     print("=== transmission ===", flush=True)
     extra["transmission"] = transmission_block(prepared)
     if extra["transmission"] is not None:
@@ -1143,8 +1195,8 @@ def main():
     # produced by THIS run (timestamp, data spans, model selections, drift) --
     meta_regions = {}
     for rid, ex in extra.items():
-        if rid == "transmission":
-            continue  # shared cross region block, not a region entry
+        if rid in ("transmission", "zoo"):
+            continue  # shared cross region blocks, not region entries
         dmax_f, dmax_v = None, 0.0
         for f, d in ex["drift"].items():
             if abs(d["shift_std"]) > dmax_v:
