@@ -465,6 +465,21 @@ HUB = f"""<!doctype html>
     </div>
   </section>
 
+  <section class="hts-sec" id="sec-tx3d">
+    <h2>Transmission in 3D — the corridors and the flow on them</h2>
+    <p class="hts-note">The same three corridors as the region pages' transmission panels — California Oregon Intertie, Path 26 and West of River (Path 46) — drawn in 3D at their real geography on one map, with lattice towers along each path and the selected day's power flow animated on the lines. The pulses are driven by the day's EIA 930 net interchange for each corridor's balancing area: gold when that area is exporting, cyan when it is importing, moving faster the larger the interchange — the same construction and the same data as the region 3D scene pages. Press play and the record steps forward day by day over the same dates as the transmission panels. Drag to orbit, scroll to zoom. The scene loads only when this section scrolls into view, so the rest of this page is unaffected.</p>
+    <div id="tx3-wrap" style="position:relative;height:560px;border:1px solid #22344C;border-radius:8px;overflow:hidden;background:#081120">
+      <canvas id="cv-tx3d" style="display:block;width:100%;height:100%;cursor:grab;touch-action:none"></canvas>
+    </div>
+    <div class="hts-ctl">
+      <button id="tx3-play">▶ Play</button><button id="tx3-prev">◀ Step</button><button id="tx3-next">Step ▶</button>
+      <input type="range" id="tx3-scrub" min="0" max="100" value="100" style="flex:1;min-width:160px">
+    </div>
+    <p class="hts-note" id="tx3-read"></p>
+    <p class="hts-note" id="tx3-status">The 3D transmission scene loads when this section scrolls into view.</p>
+    <p class="hts-note">Corridor readouts are balancing area totals, not metered flow on a single line: the California Oregon Intertie readout pairs Bonneville Power net interchange with the Mid Columbia minus NP15 price spread, Path 26 pairs California ISO net interchange with the NP15 spread, and West of River pairs Arizona Public Service net interchange with the Palo Verde spread. Tower height and spacing are exaggerated so the lines read at map scale; the geography, the flow direction and the flow speed are the real data.</p>
+  </section>
+
   <section class="hts-sec">
     <h2>Pooled leaderboard — all 3 energy regions</h2>
     <table class="hts-tbl" id="hub-pool"></table>
@@ -486,6 +501,7 @@ HUB = f"""<!doctype html>
 <script src="data.js"></script>
 <script src="energy_extra.js"></script>
 <script src="energy_hub.js"></script>
+<script src="energy_tx3d.js"></script>
 </body></html>
 """
 
@@ -1501,6 +1517,7 @@ def main():
     shutil.copy(BUILD / "energy_extra.js", en / "energy_extra.js")
     shutil.copy(BUILD / "energy_region.js", en / "energy_region.js")
     shutil.copy(BUILD / "energy_hub.js", en / "energy_hub.js")
+    shutil.copy(BUILD / "energy_tx3d.js", en / "energy_tx3d.js")
     token = _ion_token()
     for rid, _ in REGIONS:
         (en / f"{rid}.html").write_text(region_page(rid))
