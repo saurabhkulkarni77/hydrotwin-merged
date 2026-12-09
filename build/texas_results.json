@@ -1,0 +1,1357 @@
+{
+ "name": "ERCOT Texas \u2014 Trinity River",
+ "hub": "ERCOT North hub (HB_NORTH) \u2014 day-ahead settlement point price, daily mean of hourly prices ($/MWh), from ERCOT's Historical DAM Load Zone and Hub Prices (NP4-180-ER)",
+ "price_rows": 1800,
+ "price_range": [
+  "2022-01-01",
+  "2026-12-05"
+ ],
+ "metrics": {
+  "1": {
+   "mae": 6.33,
+   "rmse": 9.58,
+   "r2": 0.234,
+   "n": 270,
+   "pers_mae": 6.8,
+   "pers_rmse": 10.92,
+   "skill_pct": 6.9,
+   "ridge_mae": 6.39,
+   "chosen": "random_forest",
+   "val_mae": {
+    "ridge": 13.05,
+    "mlp": 26.13,
+    "random_forest": 12.05,
+    "gp_rbf_seasonal": 13.14,
+    "gp_matern_linear": 18.46,
+    "lstm": 12.8,
+    "pi_lstm": 12.8,
+    "transformer": 13.58,
+    "tft": 13.05,
+    "patchtst": 13.35,
+    "arima": 13.14,
+    "sarima": 13.14,
+    "gcn": 12.54
+   },
+   "models": {
+    "ridge": {
+     "status": "ok",
+     "mae": 6.39,
+     "rmse": 10.17,
+     "r2": 0.136,
+     "n": 270,
+     "val_mae": 13.05,
+     "detail": null
+    },
+    "mlp": {
+     "status": "ok",
+     "mae": 22.51,
+     "rmse": 29.9,
+     "r2": -6.466,
+     "n": 270,
+     "val_mae": 26.13,
+     "detail": null
+    },
+    "random_forest": {
+     "status": "ok",
+     "mae": 6.33,
+     "rmse": 9.58,
+     "r2": 0.234,
+     "n": 270,
+     "val_mae": 12.05,
+     "detail": "config rf_leaf2"
+    },
+    "minirocket": {
+     "status": "failed",
+     "reason": "MiniRocketMultivariate requires package 'numba' to be present in the python environment, but 'numba' was not found. 'numba' is a dependency of MiniRocketMultivariate and required to construct it. To i"
+    },
+    "lstm": {
+     "status": "ok",
+     "mae": 7.17,
+     "rmse": 11.15,
+     "r2": -0.038,
+     "n": 270,
+     "val_mae": 12.8,
+     "detail": "best_epoch 10"
+    },
+    "pi_lstm": {
+     "status": "ok",
+     "mae": 7.02,
+     "rmse": 10.97,
+     "r2": -0.005,
+     "n": 270,
+     "val_mae": 12.8,
+     "detail": "best_epoch 10"
+    },
+    "transformer": {
+     "status": "ok",
+     "mae": 7.1,
+     "rmse": 11.15,
+     "r2": -0.038,
+     "n": 270,
+     "val_mae": 13.58,
+     "detail": "best_epoch 11"
+    },
+    "tft": {
+     "status": "ok",
+     "mae": 6.88,
+     "rmse": 11.05,
+     "r2": -0.02,
+     "n": 270,
+     "val_mae": 13.05,
+     "detail": "best_epoch 19"
+    },
+    "patchtst": {
+     "status": "ok",
+     "mae": 6.63,
+     "rmse": 10.32,
+     "r2": 0.111,
+     "n": 270,
+     "val_mae": 13.35,
+     "detail": "best_epoch 39"
+    },
+    "gp_rbf_seasonal": {
+     "status": "ok",
+     "mae": 6.8,
+     "rmse": 10.92,
+     "r2": 0.005,
+     "n": 270,
+     "val_mae": 13.14,
+     "detail": null
+    },
+    "gp_matern_linear": {
+     "status": "ok",
+     "mae": 6.75,
+     "rmse": 10.35,
+     "r2": 0.105,
+     "n": 270,
+     "val_mae": 18.46,
+     "detail": null
+    },
+    "gcn": {
+     "status": "ok",
+     "mae": 6.54,
+     "rmse": 10.32,
+     "r2": 0.11,
+     "n": 270,
+     "val_mae": 12.54,
+     "detail": "best_epoch 17"
+    },
+    "arima": {
+     "status": "ok",
+     "mae": 6.8,
+     "rmse": 10.91,
+     "r2": 0.005,
+     "n": 270,
+     "val_mae": 13.14,
+     "detail": "AIC-selected arima(2, 1, 1)"
+    },
+    "sarima": {
+     "status": "ok",
+     "mae": 6.8,
+     "rmse": 10.91,
+     "r2": 0.006,
+     "n": 270,
+     "val_mae": 13.14,
+     "detail": "AIC-selected sarima(1, 1, 1)x(1, 0, 1, 7)"
+    },
+    "persistence": {
+     "status": "ok",
+     "mae": 6.8,
+     "rmse": 10.92,
+     "r2": 0.005,
+     "n": 270,
+     "val_mae": null
+    }
+   },
+   "resid_sigma": 9.52
+  },
+  "2": {
+   "mae": 7.63,
+   "rmse": 10.86,
+   "r2": 0.014,
+   "n": 270,
+   "pers_mae": 9.25,
+   "pers_rmse": 13.74,
+   "skill_pct": 17.5,
+   "ridge_mae": 9.02,
+   "chosen": "random_forest",
+   "val_mae": {
+    "ridge": 17.06,
+    "mlp": 25.73,
+    "random_forest": 15.11,
+    "gp_rbf_seasonal": 20.38,
+    "gp_matern_linear": 18.1,
+    "lstm": 19.87,
+    "pi_lstm": 18.83,
+    "transformer": 20.07,
+    "tft": 19.83,
+    "patchtst": 18.36,
+    "arima": 20.87,
+    "sarima": 20.87,
+    "gcn": 17.46
+   },
+   "models": {
+    "ridge": {
+     "status": "ok",
+     "mae": 9.02,
+     "rmse": 13.1,
+     "r2": -0.435,
+     "n": 270,
+     "val_mae": 17.06,
+     "detail": null
+    },
+    "mlp": {
+     "status": "ok",
+     "mae": 11.56,
+     "rmse": 16.88,
+     "r2": -1.381,
+     "n": 270,
+     "val_mae": 25.73,
+     "detail": null
+    },
+    "random_forest": {
+     "status": "ok",
+     "mae": 7.63,
+     "rmse": 10.86,
+     "r2": 0.014,
+     "n": 270,
+     "val_mae": 15.11,
+     "detail": "config rf_leaf8"
+    },
+    "minirocket": {
+     "status": "failed",
+     "reason": "MiniRocketMultivariate requires package 'numba' to be present in the python environment, but 'numba' was not found. 'numba' is a dependency of MiniRocketMultivariate and required to construct it. To i"
+    },
+    "lstm": {
+     "status": "ok",
+     "mae": 17.2,
+     "rmse": 22.45,
+     "r2": -3.212,
+     "n": 270,
+     "val_mae": 19.87,
+     "detail": "best_epoch 10"
+    },
+    "pi_lstm": {
+     "status": "ok",
+     "mae": 17.87,
+     "rmse": 23.04,
+     "r2": -3.434,
+     "n": 270,
+     "val_mae": 18.83,
+     "detail": "best_epoch 10"
+    },
+    "transformer": {
+     "status": "ok",
+     "mae": 12.35,
+     "rmse": 17.33,
+     "r2": -1.509,
+     "n": 270,
+     "val_mae": 20.07,
+     "detail": "best_epoch 11"
+    },
+    "tft": {
+     "status": "ok",
+     "mae": 9.46,
+     "rmse": 14.03,
+     "r2": -0.645,
+     "n": 270,
+     "val_mae": 19.83,
+     "detail": "best_epoch 19"
+    },
+    "patchtst": {
+     "status": "ok",
+     "mae": 8.96,
+     "rmse": 12.56,
+     "r2": -0.319,
+     "n": 270,
+     "val_mae": 18.36,
+     "detail": "best_epoch 39"
+    },
+    "gp_rbf_seasonal": {
+     "status": "ok",
+     "mae": 9.25,
+     "rmse": 13.69,
+     "r2": -0.566,
+     "n": 270,
+     "val_mae": 20.38,
+     "detail": null
+    },
+    "gp_matern_linear": {
+     "status": "ok",
+     "mae": 15.68,
+     "rmse": 19.1,
+     "r2": -2.049,
+     "n": 270,
+     "val_mae": 18.1,
+     "detail": null
+    },
+    "gcn": {
+     "status": "ok",
+     "mae": 8.4,
+     "rmse": 12.31,
+     "r2": -0.265,
+     "n": 270,
+     "val_mae": 17.46,
+     "detail": "best_epoch 17"
+    },
+    "arima": {
+     "status": "ok",
+     "mae": 9.25,
+     "rmse": 13.73,
+     "r2": -0.576,
+     "n": 270,
+     "val_mae": 20.87,
+     "detail": "AIC-selected arima(2, 1, 1)"
+    },
+    "sarima": {
+     "status": "ok",
+     "mae": 9.25,
+     "rmse": 13.73,
+     "r2": -0.576,
+     "n": 270,
+     "val_mae": 20.87,
+     "detail": "AIC-selected sarima(1, 1, 1)x(1, 0, 1, 7)"
+    },
+    "persistence": {
+     "status": "ok",
+     "mae": 9.25,
+     "rmse": 13.74,
+     "r2": -0.577,
+     "n": 270,
+     "val_mae": null
+    }
+   },
+   "resid_sigma": 10.8
+  },
+  "3": {
+   "mae": 8.06,
+   "rmse": 11.13,
+   "r2": -0.034,
+   "n": 270,
+   "pers_mae": 9.54,
+   "pers_rmse": 13.25,
+   "skill_pct": 15.5,
+   "ridge_mae": 14.57,
+   "chosen": "random_forest",
+   "val_mae": {
+    "ridge": 20.99,
+    "mlp": 26.21,
+    "random_forest": 15.84,
+    "gp_rbf_seasonal": 21.5,
+    "gp_matern_linear": 21.3,
+    "lstm": 19.19,
+    "pi_lstm": 20.57,
+    "transformer": 20.99,
+    "tft": 21.0,
+    "patchtst": 19.94,
+    "arima": 22.41,
+    "sarima": 22.41,
+    "gcn": 18.44
+   },
+   "models": {
+    "ridge": {
+     "status": "ok",
+     "mae": 14.57,
+     "rmse": 18.86,
+     "r2": -1.969,
+     "n": 270,
+     "val_mae": 20.99,
+     "detail": null
+    },
+    "mlp": {
+     "status": "ok",
+     "mae": 12.21,
+     "rmse": 15.92,
+     "r2": -1.116,
+     "n": 270,
+     "val_mae": 26.21,
+     "detail": null
+    },
+    "random_forest": {
+     "status": "ok",
+     "mae": 8.06,
+     "rmse": 11.13,
+     "r2": -0.034,
+     "n": 270,
+     "val_mae": 15.84,
+     "detail": "config rf_leaf8"
+    },
+    "minirocket": {
+     "status": "failed",
+     "reason": "MiniRocketMultivariate requires package 'numba' to be present in the python environment, but 'numba' was not found. 'numba' is a dependency of MiniRocketMultivariate and required to construct it. To i"
+    },
+    "lstm": {
+     "status": "ok",
+     "mae": 12.93,
+     "rmse": 16.8,
+     "r2": -1.355,
+     "n": 270,
+     "val_mae": 19.19,
+     "detail": "best_epoch 10"
+    },
+    "pi_lstm": {
+     "status": "ok",
+     "mae": 12.72,
+     "rmse": 16.56,
+     "r2": -1.29,
+     "n": 270,
+     "val_mae": 20.57,
+     "detail": "best_epoch 10"
+    },
+    "transformer": {
+     "status": "ok",
+     "mae": 16.1,
+     "rmse": 21.33,
+     "r2": -2.799,
+     "n": 270,
+     "val_mae": 20.99,
+     "detail": "best_epoch 11"
+    },
+    "tft": {
+     "status": "ok",
+     "mae": 9.7,
+     "rmse": 13.55,
+     "r2": -0.533,
+     "n": 270,
+     "val_mae": 21.0,
+     "detail": "best_epoch 19"
+    },
+    "patchtst": {
+     "status": "ok",
+     "mae": 9.86,
+     "rmse": 12.54,
+     "r2": -0.312,
+     "n": 270,
+     "val_mae": 19.94,
+     "detail": "best_epoch 39"
+    },
+    "gp_rbf_seasonal": {
+     "status": "ok",
+     "mae": 9.55,
+     "rmse": 13.13,
+     "r2": -0.439,
+     "n": 270,
+     "val_mae": 21.5,
+     "detail": null
+    },
+    "gp_matern_linear": {
+     "status": "ok",
+     "mae": 73.96,
+     "rmse": 85.51,
+     "r2": -60.039,
+     "n": 270,
+     "val_mae": 21.3,
+     "detail": null
+    },
+    "gcn": {
+     "status": "ok",
+     "mae": 8.49,
+     "rmse": 11.41,
+     "r2": -0.087,
+     "n": 270,
+     "val_mae": 18.44,
+     "detail": "best_epoch 17"
+    },
+    "arima": {
+     "status": "ok",
+     "mae": 9.54,
+     "rmse": 13.25,
+     "r2": -0.465,
+     "n": 270,
+     "val_mae": 22.41,
+     "detail": "AIC-selected arima(2, 1, 1)"
+    },
+    "sarima": {
+     "status": "ok",
+     "mae": 9.54,
+     "rmse": 13.25,
+     "r2": -0.465,
+     "n": 270,
+     "val_mae": 22.41,
+     "detail": "AIC-selected sarima(1, 1, 1)x(1, 0, 1, 7)"
+    },
+    "persistence": {
+     "status": "ok",
+     "mae": 9.54,
+     "rmse": 13.25,
+     "r2": -0.467,
+     "n": 270,
+     "val_mae": null
+    }
+   },
+   "resid_sigma": 11.04
+  },
+  "4": {
+   "mae": 7.93,
+   "rmse": 11.11,
+   "r2": -0.029,
+   "n": 269,
+   "pers_mae": 9.86,
+   "pers_rmse": 14.39,
+   "skill_pct": 19.5,
+   "ridge_mae": 22.35,
+   "chosen": "random_forest",
+   "val_mae": {
+    "ridge": 22.44,
+    "mlp": 21.83,
+    "random_forest": 15.88,
+    "gp_rbf_seasonal": 22.53,
+    "gp_matern_linear": 23.03,
+    "lstm": 23.67,
+    "pi_lstm": 23.25,
+    "transformer": 23.36,
+    "tft": 21.93,
+    "patchtst": 21.72,
+    "arima": 23.71,
+    "sarima": 23.71,
+    "gcn": 19.2
+   },
+   "models": {
+    "ridge": {
+     "status": "ok",
+     "mae": 22.35,
+     "rmse": 27.88,
+     "r2": -5.483,
+     "n": 269,
+     "val_mae": 22.44,
+     "detail": null
+    },
+    "mlp": {
+     "status": "ok",
+     "mae": 67.34,
+     "rmse": 101.74,
+     "r2": -85.341,
+     "n": 269,
+     "val_mae": 21.83,
+     "detail": null
+    },
+    "random_forest": {
+     "status": "ok",
+     "mae": 7.93,
+     "rmse": 11.11,
+     "r2": -0.029,
+     "n": 269,
+     "val_mae": 15.88,
+     "detail": "config rf_leaf8"
+    },
+    "minirocket": {
+     "status": "failed",
+     "reason": "MiniRocketMultivariate requires package 'numba' to be present in the python environment, but 'numba' was not found. 'numba' is a dependency of MiniRocketMultivariate and required to construct it. To i"
+    },
+    "lstm": {
+     "status": "ok",
+     "mae": 14.27,
+     "rmse": 19.53,
+     "r2": -2.182,
+     "n": 269,
+     "val_mae": 23.67,
+     "detail": "best_epoch 10"
+    },
+    "pi_lstm": {
+     "status": "ok",
+     "mae": 14.31,
+     "rmse": 19.42,
+     "r2": -2.147,
+     "n": 269,
+     "val_mae": 23.25,
+     "detail": "best_epoch 10"
+    },
+    "transformer": {
+     "status": "ok",
+     "mae": 13.8,
+     "rmse": 19.19,
+     "r2": -2.073,
+     "n": 269,
+     "val_mae": 23.36,
+     "detail": "best_epoch 11"
+    },
+    "tft": {
+     "status": "ok",
+     "mae": 10.18,
+     "rmse": 14.81,
+     "r2": -0.83,
+     "n": 269,
+     "val_mae": 21.93,
+     "detail": "best_epoch 19"
+    },
+    "patchtst": {
+     "status": "ok",
+     "mae": 10.75,
+     "rmse": 13.84,
+     "r2": -0.599,
+     "n": 269,
+     "val_mae": 21.72,
+     "detail": "best_epoch 39"
+    },
+    "gp_rbf_seasonal": {
+     "status": "ok",
+     "mae": 9.83,
+     "rmse": 14.2,
+     "r2": -0.682,
+     "n": 269,
+     "val_mae": 22.53,
+     "detail": null
+    },
+    "gp_matern_linear": {
+     "status": "ok",
+     "mae": 98.41,
+     "rmse": 116.98,
+     "r2": -113.153,
+     "n": 269,
+     "val_mae": 23.03,
+     "detail": null
+    },
+    "gcn": {
+     "status": "ok",
+     "mae": 8.85,
+     "rmse": 12.71,
+     "r2": -0.347,
+     "n": 269,
+     "val_mae": 19.2,
+     "detail": "best_epoch 17"
+    },
+    "arima": {
+     "status": "ok",
+     "mae": 9.85,
+     "rmse": 14.38,
+     "r2": -0.724,
+     "n": 269,
+     "val_mae": 23.71,
+     "detail": "AIC-selected arima(2, 1, 1)"
+    },
+    "sarima": {
+     "status": "ok",
+     "mae": 9.85,
+     "rmse": 14.38,
+     "r2": -0.724,
+     "n": 269,
+     "val_mae": 23.71,
+     "detail": "AIC-selected sarima(1, 1, 1)x(1, 0, 1, 7)"
+    },
+    "persistence": {
+     "status": "ok",
+     "mae": 9.86,
+     "rmse": 14.39,
+     "r2": -0.726,
+     "n": 269,
+     "val_mae": null
+    }
+   },
+   "resid_sigma": 11.07
+  },
+  "5": {
+   "mae": 7.91,
+   "rmse": 11.05,
+   "r2": -0.019,
+   "n": 268,
+   "pers_mae": 10.21,
+   "pers_rmse": 14.77,
+   "skill_pct": 22.6,
+   "ridge_mae": 26.79,
+   "chosen": "random_forest",
+   "val_mae": {
+    "ridge": 22.65,
+    "mlp": 24.17,
+    "random_forest": 16.61,
+    "gp_rbf_seasonal": 22.7,
+    "gp_matern_linear": 21.98,
+    "lstm": 24.54,
+    "pi_lstm": 24.99,
+    "transformer": 22.91,
+    "tft": 22.55,
+    "patchtst": 21.94,
+    "arima": 24.27,
+    "sarima": 24.27,
+    "gcn": 18.8
+   },
+   "models": {
+    "ridge": {
+     "status": "ok",
+     "mae": 26.79,
+     "rmse": 33.04,
+     "r2": -8.106,
+     "n": 268,
+     "val_mae": 22.65,
+     "detail": null
+    },
+    "mlp": {
+     "status": "ok",
+     "mae": 16.35,
+     "rmse": 24.53,
+     "r2": -4.018,
+     "n": 268,
+     "val_mae": 24.17,
+     "detail": null
+    },
+    "random_forest": {
+     "status": "ok",
+     "mae": 7.91,
+     "rmse": 11.05,
+     "r2": -0.019,
+     "n": 268,
+     "val_mae": 16.61,
+     "detail": "config rf_leaf8"
+    },
+    "minirocket": {
+     "status": "failed",
+     "reason": "MiniRocketMultivariate requires package 'numba' to be present in the python environment, but 'numba' was not found. 'numba' is a dependency of MiniRocketMultivariate and required to construct it. To i"
+    },
+    "lstm": {
+     "status": "ok",
+     "mae": 12.54,
+     "rmse": 17.13,
+     "r2": -1.449,
+     "n": 268,
+     "val_mae": 24.54,
+     "detail": "best_epoch 10"
+    },
+    "pi_lstm": {
+     "status": "ok",
+     "mae": 12.55,
+     "rmse": 17.05,
+     "r2": -1.425,
+     "n": 268,
+     "val_mae": 24.99,
+     "detail": "best_epoch 10"
+    },
+    "transformer": {
+     "status": "ok",
+     "mae": 12.16,
+     "rmse": 17.09,
+     "r2": -1.435,
+     "n": 268,
+     "val_mae": 22.91,
+     "detail": "best_epoch 11"
+    },
+    "tft": {
+     "status": "ok",
+     "mae": 10.64,
+     "rmse": 15.29,
+     "r2": -0.95,
+     "n": 268,
+     "val_mae": 22.55,
+     "detail": "best_epoch 19"
+    },
+    "patchtst": {
+     "status": "ok",
+     "mae": 11.34,
+     "rmse": 14.6,
+     "r2": -0.779,
+     "n": 268,
+     "val_mae": 21.94,
+     "detail": "best_epoch 39"
+    },
+    "gp_rbf_seasonal": {
+     "status": "ok",
+     "mae": 10.26,
+     "rmse": 14.73,
+     "r2": -0.81,
+     "n": 268,
+     "val_mae": 22.7,
+     "detail": null
+    },
+    "gp_matern_linear": {
+     "status": "ok",
+     "mae": 82.04,
+     "rmse": 98.23,
+     "r2": -79.498,
+     "n": 268,
+     "val_mae": 21.98,
+     "detail": null
+    },
+    "gcn": {
+     "status": "ok",
+     "mae": 9.31,
+     "rmse": 13.09,
+     "r2": -0.429,
+     "n": 268,
+     "val_mae": 18.8,
+     "detail": "best_epoch 17"
+    },
+    "arima": {
+     "status": "ok",
+     "mae": 10.2,
+     "rmse": 14.76,
+     "r2": -0.818,
+     "n": 268,
+     "val_mae": 24.27,
+     "detail": "AIC-selected arima(2, 1, 1)"
+    },
+    "sarima": {
+     "status": "ok",
+     "mae": 10.2,
+     "rmse": 14.76,
+     "r2": -0.818,
+     "n": 268,
+     "val_mae": 24.27,
+     "detail": "AIC-selected sarima(1, 1, 1)x(1, 0, 1, 7)"
+    },
+    "persistence": {
+     "status": "ok",
+     "mae": 10.21,
+     "rmse": 14.77,
+     "r2": -0.821,
+     "n": 268,
+     "val_mae": null
+    }
+   },
+   "resid_sigma": 11.04
+  },
+  "6": {
+   "mae": 8.08,
+   "rmse": 10.98,
+   "r2": -0.006,
+   "n": 267,
+   "pers_mae": 9.93,
+   "pers_rmse": 14.57,
+   "skill_pct": 18.6,
+   "ridge_mae": 28.06,
+   "chosen": "random_forest",
+   "val_mae": {
+    "ridge": 22.95,
+    "mlp": 22.14,
+    "random_forest": 16.78,
+    "gp_rbf_seasonal": 22.05,
+    "gp_matern_linear": 19.83,
+    "lstm": 24.03,
+    "pi_lstm": 25.27,
+    "transformer": 24.25,
+    "tft": 22.82,
+    "patchtst": 21.05,
+    "arima": 24.06,
+    "sarima": 24.05,
+    "gcn": 19.16
+   },
+   "models": {
+    "ridge": {
+     "status": "ok",
+     "mae": 28.06,
+     "rmse": 34.64,
+     "r2": -9.019,
+     "n": 267,
+     "val_mae": 22.95,
+     "detail": null
+    },
+    "mlp": {
+     "status": "ok",
+     "mae": 13.61,
+     "rmse": 17.55,
+     "r2": -1.571,
+     "n": 267,
+     "val_mae": 22.14,
+     "detail": null
+    },
+    "random_forest": {
+     "status": "ok",
+     "mae": 8.08,
+     "rmse": 10.98,
+     "r2": -0.006,
+     "n": 267,
+     "val_mae": 16.78,
+     "detail": "config rf_leaf8"
+    },
+    "minirocket": {
+     "status": "failed",
+     "reason": "MiniRocketMultivariate requires package 'numba' to be present in the python environment, but 'numba' was not found. 'numba' is a dependency of MiniRocketMultivariate and required to construct it. To i"
+    },
+    "lstm": {
+     "status": "ok",
+     "mae": 20.94,
+     "rmse": 26.59,
+     "r2": -4.902,
+     "n": 267,
+     "val_mae": 24.03,
+     "detail": "best_epoch 10"
+    },
+    "pi_lstm": {
+     "status": "ok",
+     "mae": 18.22,
+     "rmse": 23.53,
+     "r2": -3.622,
+     "n": 267,
+     "val_mae": 25.27,
+     "detail": "best_epoch 10"
+    },
+    "transformer": {
+     "status": "ok",
+     "mae": 14.93,
+     "rmse": 19.78,
+     "r2": -2.265,
+     "n": 267,
+     "val_mae": 24.25,
+     "detail": "best_epoch 11"
+    },
+    "tft": {
+     "status": "ok",
+     "mae": 10.22,
+     "rmse": 14.81,
+     "r2": -0.832,
+     "n": 267,
+     "val_mae": 22.82,
+     "detail": "best_epoch 19"
+    },
+    "patchtst": {
+     "status": "ok",
+     "mae": 10.72,
+     "rmse": 13.89,
+     "r2": -0.612,
+     "n": 267,
+     "val_mae": 21.05,
+     "detail": "best_epoch 39"
+    },
+    "gp_rbf_seasonal": {
+     "status": "ok",
+     "mae": 9.99,
+     "rmse": 14.61,
+     "r2": -0.781,
+     "n": 267,
+     "val_mae": 22.05,
+     "detail": null
+    },
+    "gp_matern_linear": {
+     "status": "ok",
+     "mae": 78.52,
+     "rmse": 94.07,
+     "r2": -72.882,
+     "n": 267,
+     "val_mae": 19.83,
+     "detail": null
+    },
+    "gcn": {
+     "status": "ok",
+     "mae": 9.64,
+     "rmse": 13.18,
+     "r2": -0.451,
+     "n": 267,
+     "val_mae": 19.16,
+     "detail": "best_epoch 17"
+    },
+    "arima": {
+     "status": "ok",
+     "mae": 9.92,
+     "rmse": 14.56,
+     "r2": -0.769,
+     "n": 267,
+     "val_mae": 24.06,
+     "detail": "AIC-selected arima(2, 1, 1)"
+    },
+    "sarima": {
+     "status": "ok",
+     "mae": 9.92,
+     "rmse": 14.56,
+     "r2": -0.769,
+     "n": 267,
+     "val_mae": 24.05,
+     "detail": "AIC-selected sarima(1, 1, 1)x(1, 0, 1, 7)"
+    },
+    "persistence": {
+     "status": "ok",
+     "mae": 9.93,
+     "rmse": 14.57,
+     "r2": -0.772,
+     "n": 267,
+     "val_mae": null
+    }
+   },
+   "resid_sigma": 10.96
+  },
+  "7": {
+   "mae": 8.08,
+   "rmse": 10.94,
+   "r2": -0.002,
+   "n": 266,
+   "pers_mae": 9.62,
+   "pers_rmse": 14.11,
+   "skill_pct": 16.0,
+   "ridge_mae": 29.71,
+   "chosen": "random_forest",
+   "val_mae": {
+    "ridge": 23.27,
+    "mlp": 25.59,
+    "random_forest": 16.66,
+    "gp_rbf_seasonal": 22.27,
+    "gp_matern_linear": 28.18,
+    "lstm": 19.95,
+    "pi_lstm": 19.01,
+    "transformer": 24.85,
+    "tft": 23.25,
+    "patchtst": 20.51,
+    "arima": 24.43,
+    "sarima": 24.43,
+    "gcn": 19.39
+   },
+   "models": {
+    "ridge": {
+     "status": "ok",
+     "mae": 29.71,
+     "rmse": 36.47,
+     "r2": -10.134,
+     "n": 266,
+     "val_mae": 23.27,
+     "detail": null
+    },
+    "mlp": {
+     "status": "ok",
+     "mae": 16.31,
+     "rmse": 21.28,
+     "r2": -2.791,
+     "n": 266,
+     "val_mae": 25.59,
+     "detail": null
+    },
+    "random_forest": {
+     "status": "ok",
+     "mae": 8.08,
+     "rmse": 10.94,
+     "r2": -0.002,
+     "n": 266,
+     "val_mae": 16.66,
+     "detail": "config rf_leaf2"
+    },
+    "minirocket": {
+     "status": "failed",
+     "reason": "MiniRocketMultivariate requires package 'numba' to be present in the python environment, but 'numba' was not found. 'numba' is a dependency of MiniRocketMultivariate and required to construct it. To i"
+    },
+    "lstm": {
+     "status": "ok",
+     "mae": 11.07,
+     "rmse": 15.32,
+     "r2": -0.964,
+     "n": 266,
+     "val_mae": 19.95,
+     "detail": "best_epoch 10"
+    },
+    "pi_lstm": {
+     "status": "ok",
+     "mae": 10.89,
+     "rmse": 15.02,
+     "r2": -0.887,
+     "n": 266,
+     "val_mae": 19.01,
+     "detail": "best_epoch 10"
+    },
+    "transformer": {
+     "status": "ok",
+     "mae": 14.28,
+     "rmse": 19.13,
+     "r2": -2.063,
+     "n": 266,
+     "val_mae": 24.85,
+     "detail": "best_epoch 11"
+    },
+    "tft": {
+     "status": "ok",
+     "mae": 10.3,
+     "rmse": 14.75,
+     "r2": -0.82,
+     "n": 266,
+     "val_mae": 23.25,
+     "detail": "best_epoch 19"
+    },
+    "patchtst": {
+     "status": "ok",
+     "mae": 10.67,
+     "rmse": 13.86,
+     "r2": -0.608,
+     "n": 266,
+     "val_mae": 20.51,
+     "detail": "best_epoch 39"
+    },
+    "gp_rbf_seasonal": {
+     "status": "ok",
+     "mae": 9.7,
+     "rmse": 14.2,
+     "r2": -0.689,
+     "n": 266,
+     "val_mae": 22.27,
+     "detail": null
+    },
+    "gp_matern_linear": {
+     "status": "ok",
+     "mae": 60.95,
+     "rmse": 72.5,
+     "r2": -42.994,
+     "n": 266,
+     "val_mae": 28.18,
+     "detail": null
+    },
+    "gcn": {
+     "status": "ok",
+     "mae": 9.53,
+     "rmse": 12.91,
+     "r2": -0.395,
+     "n": 266,
+     "val_mae": 19.39,
+     "detail": "best_epoch 17"
+    },
+    "arima": {
+     "status": "ok",
+     "mae": 9.61,
+     "rmse": 14.1,
+     "r2": -0.663,
+     "n": 266,
+     "val_mae": 24.43,
+     "detail": "AIC-selected arima(2, 1, 1)"
+    },
+    "sarima": {
+     "status": "ok",
+     "mae": 9.61,
+     "rmse": 14.1,
+     "r2": -0.663,
+     "n": 266,
+     "val_mae": 24.43,
+     "detail": "AIC-selected sarima(1, 1, 1)x(1, 0, 1, 7)"
+    },
+    "persistence": {
+     "status": "ok",
+     "mae": 9.62,
+     "rmse": 14.11,
+     "r2": -0.665,
+     "n": 266,
+     "val_mae": null
+    }
+   },
+   "resid_sigma": 10.84
+  }
+ },
+ "n_origins": 1350,
+ "holdout_start": "2026-03-08",
+ "forecast_origin": "2026-12-02",
+ "forecast": [
+  {
+   "date": "2026-12-03",
+   "pred": 20.82,
+   "lo": 8.62,
+   "hi": 33.02
+  },
+  {
+   "date": "2026-12-04",
+   "pred": 21.99,
+   "lo": 8.15,
+   "hi": 35.83
+  },
+  {
+   "date": "2026-12-05",
+   "pred": 21.08,
+   "lo": 6.94,
+   "hi": 35.23
+  },
+  {
+   "date": "2026-12-06",
+   "pred": 22.69,
+   "lo": 8.51,
+   "hi": 36.87
+  },
+  {
+   "date": "2026-12-07",
+   "pred": 23.04,
+   "lo": 8.89,
+   "hi": 37.18
+  },
+  {
+   "date": "2026-12-08",
+   "pred": 22.86,
+   "lo": 8.82,
+   "hi": 36.91
+  },
+  {
+   "date": "2026-12-09",
+   "pred": 22.6,
+   "lo": 8.71,
+   "hi": 36.49
+  }
+ ],
+ "latest": {
+  "last_price": 22.61,
+  "last_price_date": "2026-12-05",
+  "flow_cfs": 528.5,
+  "flow_anom_pct": -68.0,
+  "soil_pct": 34.2,
+  "gas_usd": 3.1,
+  "precip7_mm": 0.0,
+  "temp7_c": 12.2,
+  "demand_mw": 50130.0,
+  "dc_mw": 1807.0
+ },
+ "features": [
+  "p_last",
+  "p_lag1",
+  "p_lag7",
+  "p_roll7",
+  "p_roll30",
+  "gas_lag1",
+  "gas_roll7",
+  "flow7",
+  "flow_anom",
+  "soil",
+  "soil7",
+  "precip7",
+  "temp7",
+  "snow7",
+  "dow_sin",
+  "dow_cos",
+  "doy_sin",
+  "doy_cos",
+  "dem_lag1",
+  "dem_roll7",
+  "dc_mw",
+  "dc_chg90"
+ ],
+ "xgb_importance": {
+  "model": "XGBoost (XGBRegressor, 600 trees, depth 4)",
+  "target": "next-day signed-log price change of the ERCOT HB_NORTH day-ahead price (the pipeline's +1 day target)",
+  "trained_on": "1080 training origins (2023-03-01 to 2026-03-07)",
+  "importance_type": "gain (total loss reduction), % of total gain",
+  "features": [
+   {
+    "feature": "p_last",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 9.02
+   },
+   {
+    "feature": "flow_anom",
+    "family": "Trinity River (USGS)",
+    "gain_pct": 8.66
+   },
+   {
+    "feature": "gas_lag1",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 7.17
+   },
+   {
+    "feature": "soil7",
+    "family": "Soil moisture (NRCS SCAN)",
+    "gain_pct": 5.5
+   },
+   {
+    "feature": "soil",
+    "family": "Soil moisture (NRCS SCAN)",
+    "gain_pct": 5.29
+   },
+   {
+    "feature": "temp7",
+    "family": "Temperature (Open-Meteo)",
+    "gain_pct": 5.24
+   },
+   {
+    "feature": "snow7",
+    "family": "Snow (Open-Meteo snowfall)",
+    "gain_pct": 5.1
+   },
+   {
+    "feature": "dow_cos",
+    "family": "Calendar",
+    "gain_pct": 4.83
+   },
+   {
+    "feature": "p_roll7",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 4.82
+   },
+   {
+    "feature": "gas_roll7",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 4.53
+   },
+   {
+    "feature": "dow_sin",
+    "family": "Calendar",
+    "gain_pct": 4.4
+   },
+   {
+    "feature": "dem_lag1",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 3.73
+   },
+   {
+    "feature": "dem_roll7",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 3.61
+   },
+   {
+    "feature": "p_lag1",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 3.54
+   },
+   {
+    "feature": "p_roll30",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 3.5
+   },
+   {
+    "feature": "doy_sin",
+    "family": "Calendar",
+    "gain_pct": 3.47
+   },
+   {
+    "feature": "flow7",
+    "family": "Trinity River (USGS)",
+    "gain_pct": 3.14
+   },
+   {
+    "feature": "doy_cos",
+    "family": "Calendar",
+    "gain_pct": 3.13
+   },
+   {
+    "feature": "dc_mw",
+    "family": "Texas data centers (Epoch AI)",
+    "gain_pct": 3.03
+   },
+   {
+    "feature": "p_lag7",
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 2.84
+   },
+   {
+    "feature": "dc_chg90",
+    "family": "Texas data centers (Epoch AI)",
+    "gain_pct": 2.75
+   },
+   {
+    "feature": "precip7",
+    "family": "Precipitation (Open-Meteo)",
+    "gain_pct": 2.71
+   }
+  ],
+  "families": [
+   {
+    "family": "EIA / ERCOT market data",
+    "gain_pct": 42.76
+   },
+   {
+    "family": "Calendar",
+    "gain_pct": 15.83
+   },
+   {
+    "family": "Trinity River (USGS)",
+    "gain_pct": 11.8
+   },
+   {
+    "family": "Soil moisture (NRCS SCAN)",
+    "gain_pct": 10.79
+   },
+   {
+    "family": "Texas data centers (Epoch AI)",
+    "gain_pct": 5.78
+   },
+   {
+    "family": "Temperature (Open-Meteo)",
+    "gain_pct": 5.24
+   },
+   {
+    "family": "Snow (Open-Meteo snowfall)",
+    "gain_pct": 5.1
+   },
+   {
+    "family": "Precipitation (Open-Meteo)",
+    "gain_pct": 2.71
+   }
+  ]
+ },
+ "build_meta": {
+  "generated_at": "2026-12-09T20:54:34Z",
+  "generator": "build/texas_pipeline.py (merged build)",
+  "feature_count": 22
+ }
+}
