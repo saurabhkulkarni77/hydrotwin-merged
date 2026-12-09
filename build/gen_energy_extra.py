@@ -892,12 +892,48 @@ def zoo_block():
         "mean_of_region_mean_maes", {})
     print(f"  zoo: XGBoost holdout MAE read from {src.name} "
           f"(pooled mean MAE {pooled.get('xgboost')})")
+    # XGBoost feature importance (gain), computed by
+    # energy_model_zoo/run_xgb_featimp.py under the identical zoo protocol
+    # from the same refit models whose holdout MAEs are charted above;
+    # the panels plot this instead of the MAE chart. Read at build time
+    # from the featimp results file — nothing transcribed.
+    fi_src = None
+    for cand in (Path.home() / "workspace" / "energy_model_zoo"
+                 / "xgb_featimp_results.json",
+                 MERGED_ROOT / "build" / "energy_inputs"
+                 / "xgb_featimp_results.json"):
+        if cand.is_file():
+            fi_src = cand
+            break
+    featimp_meta = None
+    if fi_src is None:
+        print("  zoo: XGBoost feature importance file not found; "
+              "importance plot data skipped")
+    else:
+        fi = json.loads(fi_src.read_text())
+        featimp_meta = dict(target=fi["meta"]["target"],
+                            importance_type=fi["meta"]["importance_type"])
+        for rid, freg in fi["regions"].items():
+            if rid not in regions:
+                continue
+            regions[rid]["featimp"] = dict(
+                features=freg["features"],
+                mean_gain_share=[[f, s] for f, s in
+                                 freg["mean_gain_share"].items()],
+                per_horizon={h: [[f, s] for f, s in
+                                 hd["gain_share"].items()]
+                             for h, hd in freg["per_horizon"].items()},
+                chosen_config={h: hd["chosen_config"]
+                               for h, hd in freg["per_horizon"].items()})
+        print(f"  zoo: XGBoost feature importance read from {fi_src.name} "
+              f"({len(fi['regions'])} regions)")
     return dict(
         experiment=z["meta"]["experiment"], protocol=z["meta"]["protocol"],
         sanity_max_abs_mae_diff_vs_shipped=z["meta"][
             "sanity_max_abs_mae_diff_vs_shipped"],
         xgboost_version=z["meta"]["versions"]["xgboost"],
-        regions=regions, pooled_mean_mae=pooled)
+        regions=regions, pooled_mean_mae=pooled,
+        featimp_meta=featimp_meta)
 
 
 # --------------------------------------------------------------------------

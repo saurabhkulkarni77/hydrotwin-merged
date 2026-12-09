@@ -238,10 +238,10 @@ def region_page(rid):
   <section class="hts-sec htlp-off" id="hts-sec-compare">
     <h2>Model compare — the full shared roster</h2>
     <table class="hts-tbl" id="cmp-tbl"></table>
-    <h3>XGBoost — model zoo evaluation (not in the shipped roster)</h3>
-    <canvas id="cv-xgb" class="hts-cv" width="1320" height="220"></canvas>
+    <h3>XGBoost feature importance — model zoo evaluation (not in the shipped roster)</h3>
+    <canvas id="cv-xgb" class="hts-cv" width="1320" height="470"></canvas>
     <p class="hts-note" id="xgb-read"></p>
-    <p class="hts-note">XGBoost is not one of the shipped roster models in the table above: it was evaluated separately in the energy model zoo, under the identical protocol — the same 19 features, the same signed log price change target, the same origins and the same time based holdout — and the zoo's scores for the shipped models it re-ran reproduce the shipped metrics exactly, so this chart is like for like with the table. Gold is XGBoost, green is the model the twin selected at that horizon, red is persistence. XGBoost's configuration (two candidates, depth 2 or 3) was picked on the same validation slice as every other model, and its numbers on this page are read from the zoo's results file at build time.</p>
+    <p class="hts-note">XGBoost is not one of the shipped roster models in the table above: it was evaluated separately in the energy model zoo, under the identical protocol — the same 19 features, the same signed log price change target, the same origins and the same time based holdout. This plot shows what that evaluation says about the features themselves: for each forecast horizon (+1 to +7 days), the fitted XGBoost model's gain based importance is taken for every feature, expressed as a share of that model's total gain, and the bars average those shares across the seven horizon models. Gain measures how much each feature's splits reduce the training loss against the electricity price target, so a long bar means the price models lean on that feature hard — it is a statement about the fitted trees, not a causal claim. XGBoost's configuration (two candidates, depth 2 or 3) was picked on the same validation slice as every other model, and the importances on this page are read from the feature importance results file at build time.</p>
     <p class="hts-note">This twin runs the SAME model roster as the HydroTwin river twin, so the two are directly comparable: ridge, MLP, Random Forest and MiniRocket, plus the paper roster — LSTM, physics informed LSTM, Transformer, Temporal Fusion Transformer, PatchTST, two Gaussian process models, a graph convolutional network, ARIMA and seasonal ARIMA. Per horizon, every model is fit on the training period and compared on a validation slice (the last 20 percent of training); the winner is refit on the full training period and scored once on the holdout, and the table shows every model's holdout MAE with the selected model in bold. Two adaptations are energy specific and stated plainly: the physics informed LSTM's penalty pulls predictions toward an equilibrium price implied by the exogenous drivers (gas price, temperature, hydro flow) fit on training data only — a driver equilibrium penalty, not river physics; and the graph convolutional network's nodes are the three price regions, linked by the similarity of their training period price and feature regimes, the energy analogue of the river net's snow regime links. Models predict the signed log price change from the last observed price, so persistence is the anchor they must beat; predictions are clipped to the training period's observed price range (maximum extended 25 percent).</p>
   </section>
 
@@ -617,10 +617,10 @@ __LAZY_CSS__
   <p class="note">Every roster model at every horizon, scored once on the time-based holdout; the model selected per horizon on validation is bold. Persistence is the anchor every model must beat. The same table is on the region page's Model compare panel.</p>
 </div>
 <div class="hte-panel hte-off" id="pnl-xgb">
-  <h3>XGBoost (model zoo) — holdout MAE by horizon — __NAME__</h3>
-  <canvas id="cv-sxgb" width="760" height="300"></canvas>
+  <h3>XGBoost feature importance (model zoo) — __NAME__</h3>
+  <canvas id="cv-sxgb" width="760" height="470"></canvas>
   <p class="note" id="sxgb-note"></p>
-  <p class="note">XGBoost is not part of the shipped roster in the Model compare panel: it was evaluated separately in the energy model zoo under the identical protocol — same 19 features, same signed log price change target, same origins and time-based holdout — and the zoo's scores for the shipped models it re-ran reproduce the shipped metrics exactly, so the comparison is like for like. Gold is XGBoost, green is the model the twin selected at that horizon, red is persistence. The same chart is on the region page's Model compare panel.</p>
+  <p class="note">XGBoost is not part of the shipped roster in the Model compare panel: it was evaluated separately in the energy model zoo under the identical protocol — same 19 features, same signed log price change target, same origins and time-based holdout. The bars show each feature's gain based importance in the fitted XGBoost models, as a share of total gain averaged across the seven per horizon models (+1..+7d): how much each feature's splits reduce the loss against the electricity price target. It describes the fitted trees, not a causal effect. The same plot is on the region page's Model compare panel.</p>
 </div>
 <div class="hte-panel hte-off" id="pnl-data">
   <h3>Data &amp; models — __NAME__</h3>
@@ -867,40 +867,40 @@ document.getElementById('hud-tg').addEventListener('click', function () {
     '<tr><td>Persistence (anchor)</td>' +
     MH.map(function (h) { return "<td>" + fmt(R.metrics[h].pers_mae) + "</td>"; }).join("") + "</tr></table>";
 
-  /* ---------- XGBoost (model zoo) panel ---------- */
+  /* ---------- XGBoost feature importance (model zoo) panel ---------- */
   var ZX = (X && X.zoo && X.zoo.regions) ? X.zoo.regions[R.id] : null;
+  var ZFI = ZX ? ZX.featimp : null;
   function drawSxgb() {
-    var cv = $("cv-sxgb"); if (!cv || !ZX) return;
+    var cv = $("cv-sxgb"); if (!cv || !ZFI) return;
     var s = setup(cv), ctx = s[0], W = s[1], H = s[2];
-    var pad = { l: 46, r: 10, t: 16, b: 24 };
-    var ymax = 0;
-    MH.forEach(function (h) {
-      ymax = Math.max(ymax, ZX.xgboost[h].mae, R.metrics[h].mae, R.metrics[h].pers_mae);
+    var rows = ZFI.mean_gain_share; // [[feature, share], ...] sorted desc
+    var pad = { l: 92, r: 52, t: 24, b: 6 };
+    var mx = 0;
+    rows.forEach(function (r) { mx = Math.max(mx, r[1]); });
+    mx = mx || 1;
+    ctx.font = "11.5px Arial";
+    ctx.fillStyle = GOLD; ctx.fillText("share of total gain (%) — mean across +1..+7d models", pad.l + 2, 14);
+    rows.forEach(function (r, i) {
+      var y = pad.t + i * 21, w = (W - pad.l - pad.r) * r[1] / mx;
+      ctx.fillStyle = "#E6EDF5"; ctx.textAlign = "right";
+      ctx.fillText(r[0], pad.l - 6, y + 12);
+      ctx.textAlign = "left";
+      ctx.fillStyle = GOLD; ctx.fillRect(pad.l, y + 2, w, 12);
+      ctx.fillStyle = GREY; ctx.fillText(fmt(r[1] * 100, 1) + "%", pad.l + w + 5, y + 12);
     });
-    ymax *= 1.15;
-    axes(ctx, W, H, pad, 0, ymax);
-    var bw = (W - pad.l - pad.r) / 7;
-    MH.forEach(function (h, i) {
-      var x = pad.l + bw * i + bw * 0.14, w2 = bw * 0.2, Y1 = H - pad.b, Y0 = pad.t;
-      var bar = function (off, v, color) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x + off, Y1 - (Y1 - Y0) * v / ymax, w2, (Y1 - Y0) * v / ymax);
-      };
-      bar(0, ZX.xgboost[h].mae, GOLD);
-      bar(w2 + 2, R.metrics[h].mae, GREEN);
-      bar(2 * w2 + 4, R.metrics[h].pers_mae, "#FF7A6B");
-      ctx.fillStyle = GREY; ctx.fillText("+" + h + "d", x + 2, H - 8);
-    });
-    ctx.fillStyle = GOLD; ctx.fillText("■ XGBoost (zoo)", pad.l + 4, pad.t + 4);
-    ctx.fillStyle = GREEN; ctx.fillText("■ selected model", pad.l + 128, pad.t + 4);
-    ctx.fillStyle = "#FF7A6B"; ctx.fillText("■ persistence", pad.l + 252, pad.t + 4);
+    ctx.textAlign = "left";
     drawn.xgb = true;
   }
-  if (ZX) {
-    $("sxgb-note").textContent = "XGBoost holdout MAE by horizon: " +
-      MH.map(function (h) { return "+" + h + "d $" + fmt(ZX.xgboost[h].mae); }).join(" · ") +
-      " · mean $" + fmt(ZX.mean_mae) + ". Scored on the same time-based holdout as the " +
-      "roster (from " + ZX.holdout_start + "; " + ZX.xgboost[1].n + " priced origins at +1d).";
+  if (ZFI) {
+    $("sxgb-note").textContent = "XGBoost feature importance (gain), top five: " +
+      ZFI.mean_gain_share.slice(0, 5).map(function (r) {
+        return r[0] + " " + fmt(r[1] * 100, 1) + "%";
+      }).join(" · ") +
+      ". Every bar is one of the " + ZFI.features.length + " features the shipped " +
+      "models use, scored against the electricity price target (signed log price " +
+      "change from the last observed price); shares are averaged across the seven " +
+      "per-horizon XGBoost models, each fit on the training origins under the zoo " +
+      "protocol (holdout from " + ZX.holdout_start + ").";
   }
 
   /* ---------- data & models panel ---------- */

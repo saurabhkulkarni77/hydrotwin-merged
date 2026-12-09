@@ -221,39 +221,42 @@
     ctx.fillStyle = RED; ctx.fillText("■ persistence", pad.l + 70, pad.t + 4);
   }
 
-  /* ---------- XGBoost — model zoo evaluation (not in the shipped roster).
-     Values come from window.HTE_EXTRA.zoo (the model zoo results file, read
-     at build time by gen_energy_extra.py): the zoo ran the identical
-     protocol as the shipped roster — same 19 features, same target, same
-     origins and holdout — so these MAEs are like for like with the compare
-     table above. Gold = XGBoost, green = the twin's selected model at that
-     horizon, red = persistence (the drawLead chart's construction). */
+  /* ---------- XGBoost feature importance — model zoo evaluation (not in
+     the shipped roster). Values come from window.HTE_EXTRA.zoo.regions[rid]
+     .featimp (computed by energy_model_zoo/run_xgb_featimp.py and read at
+     build time by gen_energy_extra.py): per horizon, the zoo protocol's
+     XGBoost model (config picked on the validation slice, refit on the
+     training origins) yields gain based importance for every one of the
+     19 features; the bars show each feature's share of total gain,
+     averaged across the +1..+7d horizon models, sorted descending. The
+     target is the pipeline's signed log price change from the last
+     observed price — the same target every shipped model predicts. */
   const ZOO = (X && X.zoo && X.zoo.regions) ? X.zoo.regions[rid] : null;
+  const XFI = ZOO ? ZOO.featimp : null;
   function drawXgb() {
-    const cv = $("cv-xgb"); if (!cv || !ZOO) return;
-    const [ctx, W, H] = setup(cv, 220);
-    const pad = { l: 46, r: 10, t: 10, b: 24 };
-    const ymax = Math.max(...MH.map(h => Math.max(ZOO.xgboost[h].mae, R.metrics[h].mae, R.metrics[h].pers_mae))) * 1.15;
-    axes(ctx, W, H, pad, 0, ymax, "MAE $");
-    const bw = (W - pad.l - pad.r) / 7;
-    MH.forEach((h, i) => {
-      const x = pad.l + bw * i + bw * 0.14, w2 = bw * 0.2, Y1 = H - pad.b, Y0 = pad.t;
-      const bar = (off, v, color) => { ctx.fillStyle = color; ctx.fillRect(x + off, Y1 - (Y1 - Y0) * v / ymax, w2, (Y1 - Y0) * v / ymax); };
-      bar(0, ZOO.xgboost[h].mae, GOLD);
-      bar(w2 + 2, R.metrics[h].mae, GREEN);
-      bar(2 * w2 + 4, R.metrics[h].pers_mae, RED);
-      ctx.fillStyle = GREY; ctx.fillText("+" + h + "d", x + 2, H - 8);
+    const cv = $("cv-xgb"); if (!cv || !XFI) return;
+    const rows = XFI.mean_gain_share; // [[feature, share], ...] sorted desc
+    const [ctx, W, H] = setup(cv, 30 + rows.length * 21);
+    const pad = { l: 92, r: 52, t: 24, b: 6 };
+    const mx = Math.max(...rows.map(r => r[1])) || 1;
+    ctx.font = "11.5px Arial";
+    ctx.fillStyle = GOLD; ctx.fillText("share of total gain (%) — mean across +1..+7d models", pad.l + 2, 14);
+    rows.forEach((r, i) => {
+      const y = pad.t + i * 21, w = (W - pad.l - pad.r) * r[1] / mx;
+      ctx.fillStyle = "#E6EDF5"; ctx.textAlign = "right";
+      ctx.fillText(r[0], pad.l - 6, y + 12);
+      ctx.textAlign = "left";
+      ctx.fillStyle = GOLD; ctx.fillRect(pad.l, y + 2, w, 12);
+      ctx.fillStyle = GREY; ctx.fillText(fmt(r[1] * 100, 1) + "%", pad.l + w + 5, y + 12);
     });
-    ctx.fillStyle = GOLD; ctx.fillText("■ XGBoost (zoo)", pad.l + 4, pad.t + 4);
-    ctx.fillStyle = GREEN; ctx.fillText("■ selected model", pad.l + 128, pad.t + 4);
-    ctx.fillStyle = RED; ctx.fillText("■ persistence", pad.l + 252, pad.t + 4);
+    ctx.textAlign = "left";
   }
-  if (ZOO && $("xgb-read")) {
+  if (XFI && $("xgb-read")) {
+    const top = XFI.mean_gain_share.slice(0, 5).map(r => `${r[0]} <b>${fmt(r[1] * 100, 1)}%</b>`).join(" · ");
     $("xgb-read").innerHTML =
-      "XGBoost holdout MAE by horizon: " + MH.map(h => `+${h}d <b>${money(ZOO.xgboost[h].mae)}</b>`).join(" · ") +
-      ` · mean <b>${money(ZOO.mean_mae)}</b>. Skill vs persistence: ` +
-      MH.map(h => `+${h}d ${fmt(ZOO.xgboost[h].skill_pct, 1)}%`).join(" · ") +
-      `. Scored on the same time based holdout as the roster above (from ${ZOO.holdout_start}; ${ZOO.xgboost[1].n} priced origins at +1d, ${ZOO.holdout_origins} holdout origins in all).`;
+      `XGBoost feature importance (gain), top five: ${top}. ` +
+      `Every bar is one of the ${XFI.features.length} features the shipped models use, scored against the electricity price target (signed log price change from the last observed price); ` +
+      `shares are averaged across the seven per horizon XGBoost models (+1..+7d), each fit on the training origins under the zoo protocol (holdout from ${ZOO.holdout_start}).`;
   }
 
   /* ---------- feature importance ---------- */
